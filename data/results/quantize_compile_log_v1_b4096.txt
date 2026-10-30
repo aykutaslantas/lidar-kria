@@ -1,0 +1,66 @@
+[VAIQ_NOTE]: Loading NNDCT kernels...
+torch 1.10.1
+[VAIQ_NOTE]: Loading NNDCT kernels...
+[1] float model, max difference to the stored probabilities: 1.67e-06
+    float: threshold 0.7: people found 48/52, false alarms 5/182
+[VAIQ_NOTE]: Quant config file is empty, use default quant configuration
+[VAIQ_NOTE]: Quantization calibration process start up...
+[VAIQ_NOTE]: =>Quant Module is in 'cpu'.
+[VAIQ_NOTE]: =>Parsing PersonNet...
+[VAIQ_NOTE]: Start to trace model...
+[VAIQ_NOTE]: Finish tracing.
+[VAIQ_NOTE]: Processing ops...
+                                                  | 0/21 [00:00<?, ?it/s]
+[VAIQ_NOTE]: =>Doing weights equalization...
+[VAIQ_NOTE]: =>Quantizable module is generated.(quantize_result/PersonNet.py)
+[VAIQ_NOTE]: =>Get module with quantization.
+[VAIQ_NOTE]: =>Exporting quant config.(quantize_result/quant_info.json)
+[2] calibration done
+[VAIQ_NOTE]: Quant config file is empty, use default quant configuration
+[VAIQ_NOTE]: Quantization test process start up...
+[VAIQ_NOTE]: =>Quant Module is in 'cpu'.
+[VAIQ_NOTE]: =>Parsing PersonNet...
+[VAIQ_NOTE]: Start to trace model...
+[VAIQ_NOTE]: Finish tracing.
+[VAIQ_NOTE]: Processing ops...
+                                                  | 0/21 [00:00<?, ?it/s]
+[VAIQ_NOTE]: =>Doing weights equalization...
+[VAIQ_NOTE]: =>Quantizable module is generated.(quantize_result/PersonNet.py)
+[VAIQ_NOTE]: =>Get module with quantization.
+[VAIQ_NOTE]: =>Converting to xmodel ...
+[3] int8 : threshold 0.7: people found 48/52, false alarms 5/182
+    int8 vs float: mean |difference| 0.023, decisions that differ 0/234
+[VAIQ_NOTE]: =>Successfully convert 'PersonNet' to xmodel.(quantize_result/PersonNet_int.xmodel)
+[UNILOG][INFO] Compile mode: dpu
+[UNILOG][INFO] Debug mode: function
+[UNILOG][INFO] Target architecture: DPUCZDX8G_ISA1_B4096
+[UNILOG][INFO] Graph name: PersonNet, with op num: 51
+[UNILOG][INFO] Begin to compile...
+[UNILOG][INFO] Total device subgraph number 3, DPU subgraph number 1
+[UNILOG][INFO] Compile done.
+[UNILOG][INFO] The meta json is saved to "/workspace/compiled/meta.json"
+[UNILOG][INFO] The compiled xmodel is saved to "/workspace/compiled/person_cnn.xmodel"
+[UNILOG][INFO] The compiled xmodel's md5sum is 557e437c972d8970e7da5d49e25dfee4, and has been saved to "/workspace/compiled/md5sum.txt"
+**************************************************
+* VITIS_AI Compilation - Xilinx Inc.
+**************************************************
+Traceback (most recent call last):
+  File "/usr/lib/python3.6/runpy.py", line 193, in _run_module_as_main
+    "__main__", mod_spec)
+  File "/usr/lib/python3.6/runpy.py", line 85, in _run_code
+    exec(code, run_globals)
+  File "/usr/lib/python3/dist-packages/xdputil.py", line 19, in <module>
+    from xdputil_component import *
+  File "/usr/lib/python3/dist-packages/xdputil_component/mem.py", line 21, in <module>
+    import tools_extra_ops as tools
+ImportError: libxrt_core.so.2: cannot open shared object file: No such file or directory
+[4] compiled/person_cnn.xmodel
+EXIT 0
+
+---- subgraphs of compiled/person_cnn.xmodel (xir, PC) ----
+USER   subgraph_PersonNet__input_0                                  ops 1
+DPU    subgraph_PersonNet__PersonNet_Sequential_classifier__Linear_ ops 24
+   in  PersonNet__input_0_fix [1, 48, 32, 2] 6
+   out PersonNet__PersonNet_Sequential_classifier__Linear_3__716_fix [1, 2] 2
+   fingerprint 0x101000016010407  DPU DPUCZDX8G_ISA1_B4096
+CPU    subgraph_PersonNet__PersonNet_Sequential_classifier__Linear_ ops 1

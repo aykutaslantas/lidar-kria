@@ -1,0 +1,12 @@
+[Unit]
+Description=Lidar: DPU + person_server (basla.sh)
+After=docker.service dfx-mgr.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/home/ubuntu/lidar/basla.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

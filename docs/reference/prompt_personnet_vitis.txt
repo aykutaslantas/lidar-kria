@@ -1,0 +1,69 @@
+Paste everything below into your AI assistant, together with the files of this zip.
+----------------------------------------------------------------------------------------------------
+
+I am working on a 3D lidar scanner on an AMD Kria KV260 board. My teammate and I trained a small
+person / not-person CNN (PersonNet). It is now compiled and VERIFIED on the board's DPU. I need your
+help with the next step: running it LIVE inside our scanner program. Please read all attached files
+first. Do not change the trained model, its weights, its input definition or the 0.7 threshold.
+
+WHAT IS DONE (see board_results.txt)
+- PersonNet was quantised to int8 and compiled with Vitis AI 2.5 for our DPU: DPUCZDX8G_ISA1_B4096,
+  fingerprint 0x101000016010407. File: person_cnn.xmodel (md5 557e437c972d8970e7da5d49e25dfee4).
+- The whole network runs in ONE DPU subgraph. Input tensor [1,48,32,2] NHWC int8, fix_point 6.
+  Output [1,2] int8, fix_point 2. The tiny CPU subgraph (int8 -> float of the output) is done in C++.
+- person_test.cpp (VART, vart::Runner) runs the 234 test inputs on the board: bit-identical to the
+  Vitis AI int8 simulation, 48/52 people found, 5/182 false alarms at 0.7, 0.149 ms per inference.
+
+THE SYSTEM (see KV260_DPU_B4096_Setup_Guide.txt)
+- Board: KV260, Ubuntu 22.04. PL firmware kv260-benchmark-b4096 loaded with xmutil.
+- The DPU runtime (Vitis AI 2.5: VART, XIR) exists ONLY inside a Docker container (image "lidar-ai",
+  built from the attached Dockerfile on top of xilinx/smartcam:2022.1). The container runs
+  --privileged with /dev, /sys, /run mounted, ~/lidar mounted at /lidar, and the models folder at
+  /usr/share/vitis_ai_library/models. The model is at
+  /usr/share/vitis_ai_library/models/person_cnn/person_cnn.xmodel.
+- lidar_scan3d.cpp (attached) is the scanner program. It runs on the board itself (NOT in the
+  container) today: YDLidar X2 via the YDLidar SDK (USB serial, /dev/serial/by-id/...CP2102...),
+  Dynamixel XM430 servo via DynamixelSDK (U2D2, FTDI), continuous back-and-forth scanning, and a
+  WORKER THREAD that every update rebuilds the map: noise filter, ground plane (find_ground: z = a*x +
+  b*y + c), objects (find_objects: clusters -> struct Obj with centre, distance, bearing, height,
+  colour), mesh, and the HDMI view (DRM/kmssink). Build:
+    g++ -O2 lidar_scan3d.cpp servo_dynamixel.cpp -o lidar_scan3d $(pkg-config --cflags --libs
+    YDLIDAR_SDK opencv4) -I/usr/local/include/dynamixel_sdk -ldxl_sbc_cpp -pthread
+- Known open issue: kmssink (HDMI output) fails INSIDE the container, it works outside.
+
+WHAT I NEED FROM YOU
+1. A C++ function that turns ONE object (its points + the ground plane) into the 2x48x32 front-view
+   picture EXACTLY as our Python frontview.py does for training (see the definition in README.txt of
+   the model package, section 3: h, th, u, d, col, row, dep, channel 0 = occupied, channel 1 = smallest
+   dep). It must match the Python version bit for bit on the same points. Also give me a small test:
+   Python writes a few objects' points + the expected pictures to files, C++ reads them and compares.
+2. A small C++ class PersonDetector (VART): load person_cnn.xmodel once, then classify(picture) ->
+   probability of "person". Use person_test.cpp as the reference for the tensor layout, the int8
+   conversion (fix_point) and the softmax. Thread-safe use from the worker thread is enough.
+3. The integration into lidar_scan3d.cpp: in the worker thread, after find_objects(), make the
+   picture of every object, classify it, store p in Obj, show "PERSON 0.93" next to the object on the
+   HDMI view, and "HUMAN DETECTED" when an object is a person in two map updates in a row (objects keep
+   their identity across updates through the colour matching in find_objects).
+4. The process layout. Two options, tell me which you recommend and why, and write the code for it:
+   (a) lidar_scan3d runs INSIDE the lidar-ai container: add the YDLidar SDK and DynamixelSDK builds to
+       the Dockerfile; the serial ports are visible because the container is privileged with /dev.
+       Needs the kmssink problem solved (or a fallback view).
+   (b) lidar_scan3d stays on the board; a small DPU server runs in the container; they talk over a
+       Unix socket in the shared ~/lidar folder (request = 2x48x32 float32 = 12 KB, reply = 1 float).
+   Our preference so far is (a), one program.
+Keep the existing code style (comments that explain why, constants at the top). Give me exact build
+commands for the board and the container. Ask me if something in the files is unclear instead of
+guessing.
+
+FILES IN THIS ZIP
+  PROMPT.txt                         this text
+  board_results.txt                  compile + board results, tensor details
+  person_cnn.xmodel                  the compiled model for our DPU
+  quantize_compile_log.txt           full printout of quantize_compile.py
+  person_test.cpp                    the verified VART board test (reference for tensors + int8)
+  lidar_scan3d.cpp                   the scanner program to integrate into (if you have a NEWER version, e.g.
+                                     the one with record=human / record=other, integrate into that one)
+  servo.hpp                          the servo interface lidar_scan3d uses
+  Dockerfile                         the lidar-ai container image
+  KV260_DPU_B4096_Setup_Guide.txt    how the board, DPU, container and folders are set up
+  (the model package vitis_paket.zip with README.txt, model.py and frontview definition: you already have it)

@@ -1,0 +1,67 @@
+{"fingerprint":"0x101000056010402"}
+[0;32m[VAIQ_NOTE]: Loading NNDCT kernels...[0m
+[1] test_real3.npz: float model, max difference to the stored probabilities: 1.01e-06
+    float: threshold 0.75: people found 48/52, false alarms 2/182
+[1] test_test2.npz: float model, max difference to the stored probabilities: 1.49e-06
+    float: threshold 0.75: people found 36/39, false alarms 3/655
+[1] test_tepe.npz: float model, max difference to the stored probabilities: 8.34e-07
+    float: threshold 0.75: people found 22/22, false alarms 9/1236
+[0;32m[VAIQ_NOTE]: Quant config file is empty, use default quant configuration[0m
+[0;32m[VAIQ_NOTE]: Quantization calibration process start up...[0m
+[0;32m[VAIQ_NOTE]: =>Quant Module is in 'cpu'.[0m
+[0;32m[VAIQ_NOTE]: =>Parsing PersonNet...[0m
+[0;32m[VAIQ_NOTE]: Start to trace model...[0m
+[0;32m[VAIQ_NOTE]: Finish tracing.[0m
+[0;32m[VAIQ_NOTE]: Processing ops...[0m
+                                                  | 0/21 [00:00<?, ?it/s]                                                  | 0/21 [00:00<?, ?it/s, OpInfo: name = input_0, type = Param]██▍                                               | 1/21 [00:00<00:00, 8388.61it/s, OpInfo: name = PersonNet/Sequential[features]/Conv2d[0]/input.3, type = _convolution]████▊                                             | 2/21 [00:00<00:00, 2951.66it/s, OpInfo: name = PersonNet/Sequential[features]/BatchNorm2d[1]/input.5, type = batch_norm]███████▏                                          | 3/21 [00:00<00:00, 2987.40it/s, OpInfo: name = PersonNet/Sequential[features]/ReLU[2]/590, type = relu_]                █████████▌                                        | 4/21 [00:00<00:00, 2977.32it/s, OpInfo: name = PersonNet/Sequential[features]/MaxPool2d[3]/input.7, type = max_pool2d]███████████▉                                      | 5/21 [00:00<00:00, 2890.63it/s, OpInfo: name = PersonNet/Sequential[features]/Conv2d[4]/input.9, type = _convolution] ██████████████▎                                   | 6/21 [00:00<00:00, 2944.06it/s, OpInfo: name = PersonNet/Sequential[features]/BatchNorm2d[5]/input.11, type = batch_norm]████████████████▋                                 | 7/21 [00:00<00:00, 3053.89it/s, OpInfo: name = PersonNet/Sequential[features]/ReLU[6]/630, type = relu_]                 ███████████████████                               | 8/21 [00:00<00:00, 3266.91it/s, OpInfo: name = PersonNet/Sequential[features]/MaxPool2d[7]/input.13, type = max_pool2d]█████████████████████▍                            | 9/21 [00:00<00:00, 3362.92it/s, OpInfo: name = PersonNet/Sequential[features]/Conv2d[8]/input.15, type = _convolution] ███████████████████████▊                          | 10/21 [00:00<00:00, 3397.02it/s, OpInfo: name = PersonNet/Sequential[features]/BatchNorm2d[9]/input.17, type = batch_norm]██████████████████████████▏                       | 11/21 [00:00<00:00, 3400.45it/s, OpInfo: name = PersonNet/Sequential[features]/ReLU[10]/670, type = relu_]                ████████████████████████████▌                     | 12/21 [00:00<00:00, 3559.02it/s, OpInfo: name = PersonNet/Sequential[features]/MaxPool2d[11]/input.19, type = max_pool2d]██████████████████████████████▉                   | 13/21 [00:00<00:00, 3635.55it/s, OpInfo: name = PersonNet/Sequential[features]/Conv2d[12]/input.21, type = _convolution] █████████████████████████████████▎                | 14/21 [00:00<00:00, 3656.76it/s, OpInfo: name = PersonNet/Sequential[features]/BatchNorm2d[13]/input.23, type = batch_norm]███████████████████████████████████▋              | 15/21 [00:00<00:00, 3695.42it/s, OpInfo: name = PersonNet/Sequential[features]/ReLU[14]/710, type = relu_]                 ██████████████████████████████████████            | 16/21 [00:00<00:00, 3807.16it/s, OpInfo: name = PersonNet/Sequential[classifier]/Flatten[0]/input.25, type = flatten]████████████████████████████████████████▍         | 17/21 [00:00<00:00, 3694.66it/s, OpInfo: name = PersonNet/Sequential[classifier]/Linear[1]/input.27, type = linear]  ██████████████████████████████████████████▊       | 18/21 [00:00<00:00, 3630.04it/s, OpInfo: name = PersonNet/Sequential[classifier]/ReLU[2]/input, type = relu_]      █████████████████████████████████████████████▏    | 19/21 [00:00<00:00, 3711.77it/s, OpInfo: name = PersonNet/Sequential[classifier]/Linear[3]/716, type = linear]███████████████████████████████████████████████▌  | 20/21 [00:00<00:00, 3783.08it/s, OpInfo: name = return_0, type = Return]                                      ██████████████████████████████████████████████████| 21/21 [00:00<00:00, 3892.88it/s, OpInfo: name = return_0, type = Return]
+[0;32m[VAIQ_NOTE]: =>Doing weights equalization...[0m
+[0;32m[VAIQ_NOTE]: =>Quantizable module is generated.(quantize_result/PersonNet.py)[0m
+[0;32m[VAIQ_NOTE]: =>Get module with quantization.[0m
+[0;32m[VAIQ_NOTE]: =>Exporting quant config.(quantize_result/quant_info.json)[0m
+[2] calibration done
+[0;32m[VAIQ_NOTE]: Quant config file is empty, use default quant configuration[0m
+[0;32m[VAIQ_NOTE]: Quantization test process start up...[0m
+[0;32m[VAIQ_NOTE]: =>Quant Module is in 'cpu'.[0m
+[0;32m[VAIQ_NOTE]: =>Parsing PersonNet...[0m
+[0;32m[VAIQ_NOTE]: Start to trace model...[0m
+[0;32m[VAIQ_NOTE]: Finish tracing.[0m
+[0;32m[VAIQ_NOTE]: Processing ops...[0m
+                                                  | 0/21 [00:00<?, ?it/s]                                                  | 0/21 [00:00<?, ?it/s, OpInfo: name = input_0, type = Param]██▍                                               | 1/21 [00:00<00:00, 8388.61it/s, OpInfo: name = PersonNet/Sequential[features]/Conv2d[0]/input.3, type = _convolution]████▊                                             | 2/21 [00:00<00:00, 4211.15it/s, OpInfo: name = PersonNet/Sequential[features]/BatchNorm2d[1]/input.5, type = batch_norm]███████▏                                          | 3/21 [00:00<00:00, 3994.58it/s, OpInfo: name = PersonNet/Sequential[features]/ReLU[2]/590, type = relu_]                █████████▌                                        | 4/21 [00:00<00:00, 4389.64it/s, OpInfo: name = PersonNet/Sequential[features]/MaxPool2d[3]/input.7, type = max_pool2d]███████████▉                                      | 5/21 [00:00<00:00, 4357.27it/s, OpInfo: name = PersonNet/Sequential[features]/Conv2d[4]/input.9, type = _convolution] ██████████████▎                                   | 6/21 [00:00<00:00, 4187.33it/s, OpInfo: name = PersonNet/Sequential[features]/BatchNorm2d[5]/input.11, type = batch_norm]████████████████▋                                 | 7/21 [00:00<00:00, 4078.36it/s, OpInfo: name = PersonNet/Sequential[features]/ReLU[6]/630, type = relu_]                 ███████████████████                               | 8/21 [00:00<00:00, 4256.56it/s, OpInfo: name = PersonNet/Sequential[features]/MaxPool2d[7]/input.13, type = max_pool2d]█████████████████████▍                            | 9/21 [00:00<00:00, 4323.03it/s, OpInfo: name = PersonNet/Sequential[features]/Conv2d[8]/input.15, type = _convolution] ███████████████████████▊                          | 10/21 [00:00<00:00, 4302.73it/s, OpInfo: name = PersonNet/Sequential[features]/BatchNorm2d[9]/input.17, type = batch_norm]██████████████████████████▏                       | 11/21 [00:00<00:00, 4344.79it/s, OpInfo: name = PersonNet/Sequential[features]/ReLU[10]/670, type = relu_]                ████████████████████████████▌                     | 12/21 [00:00<00:00, 4529.49it/s, OpInfo: name = PersonNet/Sequential[features]/MaxPool2d[11]/input.19, type = max_pool2d]██████████████████████████████▉                   | 13/21 [00:00<00:00, 4584.32it/s, OpInfo: name = PersonNet/Sequential[features]/Conv2d[12]/input.21, type = _convolution] █████████████████████████████████▎                | 14/21 [00:00<00:00, 4545.26it/s, OpInfo: name = PersonNet/Sequential[features]/BatchNorm2d[13]/input.23, type = batch_norm]███████████████████████████████████▋              | 15/21 [00:00<00:00, 4476.95it/s, OpInfo: name = PersonNet/Sequential[features]/ReLU[14]/710, type = relu_]                 ██████████████████████████████████████            | 16/21 [00:00<00:00, 4516.99it/s, OpInfo: name = PersonNet/Sequential[classifier]/Flatten[0]/input.25, type = flatten]████████████████████████████████████████▍         | 17/21 [00:00<00:00, 4579.82it/s, OpInfo: name = PersonNet/Sequential[classifier]/Linear[1]/input.27, type = linear]  ██████████████████████████████████████████▊       | 18/21 [00:00<00:00, 4519.72it/s, OpInfo: name = PersonNet/Sequential[classifier]/ReLU[2]/input, type = relu_]      █████████████████████████████████████████████▏    | 19/21 [00:00<00:00, 4515.37it/s, OpInfo: name = PersonNet/Sequential[classifier]/Linear[3]/716, type = linear]███████████████████████████████████████████████▌  | 20/21 [00:00<00:00, 4549.14it/s, OpInfo: name = return_0, type = Return]                                      ██████████████████████████████████████████████████| 21/21 [00:00<00:00, 4633.61it/s, OpInfo: name = return_0, type = Return]
+[0;32m[VAIQ_NOTE]: =>Doing weights equalization...[0m
+[0;32m[VAIQ_NOTE]: =>Quantizable module is generated.(quantize_result/PersonNet.py)[0m
+[0;32m[VAIQ_NOTE]: =>Get module with quantization.[0m
+[3] test_real3.npz: int8 : threshold 0.75: people found 48/52, false alarms 2/182
+    int8 vs float: mean |difference| 0.009, decisions that differ 0/234
+[0;32m[VAIQ_NOTE]: =>Get module with quantization.[0m
+[0;32m[VAIQ_NOTE]: =>Get module with quantization.[0m
+[3] test_test2.npz: int8 : threshold 0.75: people found 37/39, false alarms 4/655
+    int8 vs float: mean |difference| 0.012, decisions that differ 2/694
+[3] test_tepe.npz: int8 : threshold 0.75: people found 22/22, false alarms 11/1236
+    int8 vs float: mean |difference| 0.008, decisions that differ 2/1258
+[0;32m[VAIQ_NOTE]: =>Converting to xmodel ...[0m
+[0;32m[VAIQ_NOTE]: =>Successfully convert 'PersonNet' to xmodel.(quantize_result/PersonNet_int.xmodel)[0m
+[UNILOG][INFO] Compile mode: dpu
+[UNILOG][INFO] Debug mode: function
+[UNILOG][INFO] Target architecture: DPUCZDX8G_ISA1_B1024_0101000056010402
+[UNILOG][INFO] Graph name: PersonNet, with op num: 51
+[UNILOG][INFO] Begin to compile...
+[UNILOG][INFO] Total device subgraph number 3, DPU subgraph number 1
+[UNILOG][INFO] Compile done.
+[UNILOG][INFO] The meta json is saved to "/workspace/compiled/meta.json"
+[UNILOG][INFO] The compiled xmodel is saved to "/workspace/compiled/person_cnn.xmodel"
+[UNILOG][INFO] The compiled xmodel's md5sum is d09c2464e6a46369fd9a94fa1657d4f1, and has been saved to "/workspace/compiled/md5sum.txt"
+**************************************************
+* VITIS_AI Compilation - Xilinx Inc.
+**************************************************
+Traceback (most recent call last):
+  File "/usr/lib/python3.6/runpy.py", line 193, in _run_module_as_main
+    "__main__", mod_spec)
+  File "/usr/lib/python3.6/runpy.py", line 85, in _run_code
+    exec(code, run_globals)
+  File "/usr/lib/python3/dist-packages/xdputil.py", line 19, in <module>
+    from xdputil_component import *
+  File "/usr/lib/python3/dist-packages/xdputil_component/mem.py", line 21, in <module>
+    import tools_extra_ops as tools
+ImportError: libxrt_core.so.2: cannot open shared object file: No such file or directory
+[4] compiled/person_cnn.xmodel
+EXIT 0

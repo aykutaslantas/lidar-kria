@@ -1,0 +1,61 @@
+ubuntu@kria:~$ journalctl -b -1 -n 60 --no-pager
+Oct 14 06:36:55 kria sshd[12851]: Accepted password for ubuntu from 192.168.30.88 port 54240 ssh2
+Oct 14 06:36:55 kria sshd[12851]: pam_unix(sshd:session): session opened for user ubuntu(uid=1000) by (uid=0)
+Oct 14 06:36:55 kria systemd-logind[989]: New session 15 of user ubuntu.
+Oct 14 06:36:55 kria systemd[1]: Started Session 15 of User ubuntu.
+Oct 14 06:36:55 kria snapd-desktop-i[3515]: Detected new session 15 at /org/freedesktop/login1/session/_315
+Oct 14 06:36:58 kria sshd[12913]: Received disconnect from 192.168.30.88 port 54240:11: disconnected by user
+Oct 14 06:36:58 kria sshd[12913]: Disconnected from user ubuntu 192.168.30.88 port 54240
+Oct 14 06:36:58 kria sshd[12851]: pam_unix(sshd:session): session closed for user ubuntu
+Oct 14 06:36:58 kria systemd[1]: session-15.scope: Deactivated successfully.
+Oct 14 06:36:58 kria systemd[1]: session-15.scope: Consumed 1.978s CPU time.
+Oct 14 06:36:58 kria systemd-logind[989]: Session 15 logged out. Waiting for processes to exit.
+Oct 14 06:36:58 kria systemd-logind[989]: Removed session 15.
+Oct 14 06:40:49 kria sudo[13135]:   ubuntu : TTY=pts/1 ; PWD=/home/ubuntu/lidar ; USER=root ; COMMAND=/usr/bin/rm silinecel.ply
+Oct 14 06:40:49 kria sudo[13135]: pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)
+Oct 14 06:40:49 kria sudo[13135]: pam_unix(sudo:session): session closed for user root
+Oct 14 06:40:54 kria sudo[13168]:   ubuntu : TTY=pts/1 ; PWD=/home/ubuntu/lidar ; USER=root ; COMMAND=/usr/bin/rm silinecek.ply
+Oct 14 06:40:54 kria sudo[13168]: pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)
+Oct 14 06:40:54 kria sudo[13168]: pam_unix(sudo:session): session closed for user root
+Oct 14 06:51:52 kria systemd[1]: Starting Daily man-db regeneration...
+Oct 14 06:51:55 kria systemd[1]: man-db.service: Deactivated successfully.
+Oct 14 06:51:55 kria systemd[1]: Finished Daily man-db regeneration.
+Oct 14 06:51:55 kria systemd[1]: man-db.service: Consumed 1.317s CPU time.
+Oct 14 06:54:21 kria sshd[13850]: Accepted password for ubuntu from 192.168.30.88 port 55701 ssh2
+Oct 14 06:54:21 kria sshd[13850]: pam_unix(sshd:session): session opened for user ubuntu(uid=1000) by (uid=0)
+Oct 14 06:54:21 kria systemd-logind[989]: New session 16 of user ubuntu.
+Oct 14 06:54:21 kria systemd[1]: Started Session 16 of User ubuntu.
+Oct 14 06:54:21 kria snapd-desktop-i[3515]: Detected new session 16 at /org/freedesktop/login1/session/_316
+Oct 14 06:54:23 kria sshd[13916]: Received disconnect from 192.168.30.88 port 55701:11: disconnected by user
+Oct 14 06:54:23 kria sshd[13916]: Disconnected from user ubuntu 192.168.30.88 port 55701
+Oct 14 06:54:23 kria sshd[13850]: pam_unix(sshd:session): session closed for user ubuntu
+Oct 14 06:54:23 kria systemd[1]: session-16.scope: Deactivated successfully.
+Oct 14 06:54:23 kria systemd[1]: session-16.scope: Consumed 1.945s CPU time.
+Oct 14 06:54:23 kria systemd-logind[989]: Session 16 logged out. Waiting for processes to exit.
+Oct 14 06:54:23 kria systemd-logind[989]: Removed session 16.
+Oct 14 06:55:11 kria sshd[14032]: Accepted password for ubuntu from 192.168.30.88 port 58228 ssh2
+Oct 14 06:55:11 kria sshd[14032]: pam_unix(sshd:session): session opened for user ubuntu(uid=1000) by (uid=0)
+Oct 14 06:55:11 kria systemd-logind[989]: New session 17 of user ubuntu.
+Oct 14 06:55:11 kria systemd[1]: Started Session 17 of User ubuntu.
+Oct 14 06:55:11 kria snapd-desktop-i[3515]: Detected new session 17 at /org/freedesktop/login1/session/_317
+Oct 14 06:55:12 kria sshd[14032]: pam_unix(sshd:session): session closed for user ubuntu
+Oct 14 06:55:12 kria systemd[1]: session-17.scope: Deactivated successfully.
+Oct 14 06:55:12 kria systemd-logind[989]: Session 17 logged out. Waiting for processes to exit.
+Oct 14 06:55:12 kria systemd-logind[989]: Removed session 17.
+Oct 14 06:56:31 kria sshd[14222]: Accepted password for ubuntu from 192.168.30.88 port 54978 ssh2
+Oct 14 06:56:31 kria sshd[14222]: pam_unix(sshd:session): session opened for user ubuntu(uid=1000) by (uid=0)
+Oct 14 06:56:31 kria systemd-logind[989]: New session 18 of user ubuntu.
+Oct 14 06:56:31 kria systemd[1]: Started Session 18 of User ubuntu.
+Oct 14 06:56:31 kria snapd-desktop-i[3515]: Detected new session 18 at /org/freedesktop/login1/session/_318
+Oct 14 06:56:34 kria sshd[14280]: Received disconnect from 192.168.30.88 port 54978:11: disconnected by user
+Oct 14 06:56:34 kria sshd[14280]: Disconnected from user ubuntu 192.168.30.88 port 54978
+Oct 14 06:56:34 kria sshd[14222]: pam_unix(sshd:session): session closed for user ubuntu
+Oct 14 06:56:34 kria systemd[1]: session-18.scope: Deactivated successfully.
+Oct 14 06:56:34 kria systemd[1]: session-18.scope: Consumed 1.963s CPU time.
+Oct 14 06:56:34 kria systemd-logind[989]: Session 18 logged out. Waiting for processes to exit.
+Oct 14 06:56:34 kria systemd-logind[989]: Removed session 18.
+Oct 14 06:57:37 kria sudo[14456]:   ubuntu : TTY=pts/1 ; PWD=/home/ubuntu/lidar ; USER=root ; COMMAND=./lidar_scan3d canli2.ply drm
+Oct 14 06:57:37 kria sudo[14456]: pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)
+Oct 14 07:02:01 kria kernel: Unable to handle kernel paging request at virtual address eea5a3b72f488853
+Oct 14 07:02:03 kria kernel: Mem abort info:
+Oct 14 07:02:03 kria kernel:   ESR = 0x0000000096000004

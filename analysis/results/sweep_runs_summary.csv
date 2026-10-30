@@ -1,0 +1,12 @@
+run,sweeps,median_sweep_s,median_points,median_objects,sweeps_with_human
+t_filt,28,7.0,6531,16,22
+t_kafa,29,7.0,6604,14,24
+t_l0,24,6.0,6039,18,17
+t_l3,27,6.0,6094,17,22
+t_seyrek,44,7.0,6400,3,36
+t_seyrek/t1,5,7.0,6529,2,3
+test1,7,6.0,6594,10,2
+test2,14,6.0,5775,20,10
+test4/bos,18,6.0,5894,20,5
+test7,22,6.0,5754,17,15
+test8,20,6.0,6621,19,13

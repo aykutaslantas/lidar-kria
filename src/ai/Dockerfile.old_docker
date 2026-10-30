@@ -1,0 +1,2 @@
+FROM xilinx/smartcam:2022.1
+RUN apt-get update && apt-get install -y python3-numpy wget build-essential pkg-config libopencv-core-dev libopencv-imgproc-dev libopencv-videoio-dev libprotobuf-dev libgoogle-glog-dev libjson-c-dev && rm -rf /var/lib/apt/lists/*

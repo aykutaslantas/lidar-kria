@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NodScan Datasheet</title>
+<style>
+@page { size: A4; margin: 0; }
+:root {
+  --ink: #15201B; --muted: #4A5752; --line: #D3DBD6; --soft: #F3F6F4;
+  --green: #4E9A28; --green-d: #3A7A1C; --green-l: #EEF6E8; --green-s: #6AB23E;
+  --blue: #0E7FBE; --blue-d: #0A6497; --blue-l: #E6F2FA; --blue-s: #138BCB;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; color: var(--ink);
+  font-family: 'Inter', 'DejaVu Sans', Arial, sans-serif; font-size: 9.2pt; line-height: 1.42; }
+.page { width: 210mm; height: 297mm; padding: 13mm 14mm 11mm; position: relative; overflow: hidden;
+  page-break-after: always; display: flex; flex-direction: column; gap: 3.4mm; }
+.page:last-child { page-break-after: auto; }
+.mono { font-family: 'DejaVu Sans Mono', monospace; font-size: 8pt; }
+.top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.6pt solid var(--ink); padding-bottom: 2.6mm; }
+.top img { height: 7.2mm; display: block; }
+.top .doc { text-align: right; font-size: 7.8pt; color: var(--muted); line-height: 1.35; }
+.top .doc b { color: var(--ink); font-weight: 700; letter-spacing: .08em; }
+.foot { position: absolute; left: 14mm; right: 14mm; bottom: 7mm; display: flex; justify-content: space-between;
+  font-size: 7.2pt; color: var(--muted); border-top: .6pt solid var(--line); padding-top: 1.6mm; }
+h1 { margin: 0; font-family: 'Inter Display', 'Inter', sans-serif; font-weight: 800; font-size: 40pt; line-height: .95; letter-spacing: -.02em; }
+h1 .n { color: var(--green); } h1 .s { color: var(--blue); }
+.sub { margin: 1.5mm 0 0; font-size: 13.5pt; font-weight: 600; line-height: 1.25; }
+h2 { margin: 0 0 1.6mm; font-size: 12pt; font-weight: 700; display: flex; align-items: center; gap: 2mm; }
+h2::before { content: ""; width: 3mm; height: 3mm; border-radius: .6mm; background: var(--blue-s); }
+h2.pl::before { background: var(--green-s); }
+h3 { margin: 0 0 1.2mm; font-size: 9.6pt; font-weight: 700; }
+p { margin: 0; }
+.lede { font-size: 10pt; color: #24302B; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+.cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; }
+ul.feat { margin: 0; padding-left: 4.2mm; display: flex; flex-direction: column; gap: 1.1mm; }
+ul.feat li::marker { color: var(--green); }
+table { border-collapse: collapse; width: 100%; font-size: 8.4pt; }
+th { text-align: left; font-size: 7.2pt; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600;
+  border-bottom: 1pt solid var(--ink); padding: 1.1mm 2mm 1.1mm 0; }
+td { border-bottom: .6pt solid var(--line); padding: 1.05mm 2mm 1.05mm 0; vertical-align: top; }
+td.v, th.v { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.k { color: var(--muted); }
+.box { border: 1pt solid var(--line); border-radius: 1.6mm; padding: 3mm; }
+.tag { display: inline-block; font-size: 6.8pt; font-weight: 700; letter-spacing: .08em; padding: .3mm 1.4mm; border-radius: .8mm; }
+.tag.pl { background: var(--green-l); color: var(--green-d); } .tag.ps { background: var(--blue-l); color: var(--blue-d); }
+.note { font-size: 7.4pt; color: var(--muted); line-height: 1.35; }
+.bar { height: 2.2mm; background: #E3E8E5; border-radius: 1.1mm; position: relative; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--green); border-radius: 1.1mm; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1.6pt solid var(--ink); border-bottom: .6pt solid var(--line); }
+.kpis div { padding: 2.4mm 2.5mm 2.4mm 0; }
+.kpis div + div { border-left: .6pt solid var(--line); padding-left: 2.5mm; }
+.kpis b { display: block; font-size: 17pt; font-weight: 800; line-height: 1.05; }
+.kpis span { font-size: 7.6pt; color: var(--muted); }
+.g { color: var(--green-d); } .b { color: var(--blue-d); }
+code { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; background: var(--soft); padding: .2mm .9mm; border-radius: .6mm; }
+pre { margin: 0; font-family: 'DejaVu Sans Mono', monospace; font-size: 7.4pt; background: var(--soft); border-radius: 1.4mm;
+  padding: 2.4mm 3mm; white-space: pre-wrap; line-height: 1.45; }
+svg text { font-family: 'Inter', sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1 ================= -->
+<section class="page">
+  <div class="top">
+    <img src="logo.png" alt="empa electronics">
+    <div class="doc"><b>DATASHEET</b><br>Rev 1.0 · October 2026 · AMD Day</div>
+  </div>
+
+  <div>
+    <h1><span class="n">Nod</span><span class="s">Scan</span></h1>
+    <p class="sub">FPGA-Accelerated 3D Person Detection with a Single Tilting 2D LiDAR</p>
+  </div>
+
+  <p class="lede">NodScan turns a low-cost 2D LiDAR into a 3D people sensor. The LiDAR nods up and down on a servo; every
+  turn is filtered and converted to 3D points by a custom HLS IP in the programmable logic (PL) of an AMD Kria KR260,
+  the Arm cores build a rolling 3D map and find objects, and each object is classified by a CNN running on the DPU in
+  the same PL design. Results are shown live on a DisplayPort monitor.</p>
+
+  <div class="cols">
+    <div>
+      <h2>Key features</h2>
+      <ul class="feat">
+        <li>3D scene from one 2D LiDAR (YDLIDAR X2) on a Dynamixel tilt servo</li>
+        <li>Own PL design <code>lidar-b1024</code>: DPU B1024 + <code>lidar_filter</code> HLS IP, one bitstream</li>
+        <li>Per-turn filtering in the PL in 0.51 ms, bit-matched to the C++ reference</li>
+        <li>PersonNet int8 CNN on the DPU: 0.174 ms per object</li>
+        <li>All filter thresholds set at run time (64 parameters): tuning needs no new bitstream</li>
+        <li>Native runtime (VART 2.5, XRT 2.13), no containers; CPU fallback for every PL stage</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Applications</h2>
+      <ul class="feat">
+        <li>Presence and people counting in rooms and corridors</li>
+        <li>Privacy-preserving occupancy sensing (no camera images)</li>
+        <li>Safety zones around machines and robots</li>
+        <li>Edge-AI reference design for sensor pre-processing in the PL</li>
+      </ul>
+    </div>
+  </div>
+
+  <div>
+    <h2>Block diagram</h2>
+    <svg viewBox="0 0 680 150" width="100%" role="img" aria-label="Signal chain: nodding LiDAR, lidar_filter IP in the PL, 3D mapping on the Arm cores, DPU B1024 in the PL, live display">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4A5752"/></marker></defs>
+      <rect x="0" y="22" width="112" height="96" rx="6" fill="#F3F6F4" stroke="#8A9690" stroke-width="1.2"/>
+      <text x="10" y="40" font-size="9" font-weight="700" fill="#4A5752" letter-spacing="1">SENSOR</text>
+      <text x="10" y="60" font-size="12" font-weight="700" fill="#15201B">Nodding LiDAR</text>
+      <text x="10" y="78" font-size="9.5" fill="#4A5752">YDLIDAR X2</text>
+      <text x="10" y="92" font-size="9.5" fill="#4A5752">Dynamixel XM430</text>
+      <text x="10" y="106" font-size="9.5" fill="#4A5752">USB → PS</text>
+      <line x1="114" y1="70" x2="138" y2="70" stroke="#4A5752" stroke-width="1.4" marker-end="url(#a)"/>
+      <rect x="140" y="22" width="122" height="96" rx="6" fill="#EEF6E8" stroke="#6AB23E" stroke-width="1.4"/>
+      <text x="150" y="40" font-size="9" font-weight="700" fill="#3A7A1C" letter-spacing="1">PL</text>
+      <text x="150" y="60" font-size="12" font-weight="700" fill="#15201B">lidar_filter IP</text>
+      <text x="150" y="78" font-size="9.5" fill="#4A5752">gate, edge, median</text>
+      <text x="150" y="92" font-size="9.5" fill="#4A5752">angle → x y z, grid</text>
+      <text x="150" y="106" font-size="9.5" fill="#4A5752">0.51 ms / turn</text>
+      <line x1="264" y1="70" x2="288" y2="70" stroke="#4A5752" stroke-width="1.4" marker-end="url(#a)"/>
+      <rect x="290" y="22" width="122" height="96" rx="6" fill="#E6F2FA" stroke="#138BCB" stroke-width="1.4"/>
+      <text x="300" y="40" font-size="9" font-weight="700" fill="#0A6497" letter-spacing="1">PS · ARM</text>
+      <text x="300" y="60" font-size="12" font-weight="700" fill="#15201B">3D mapping</text>
+      <text x="300" y="78" font-size="9.5" fill="#4A5752">ground, background</text>
+      <text x="300" y="92" font-size="9.5" fill="#4A5752">clustering, tracking</text>
+      <text x="300" y="106" font-size="9.5" fill="#4A5752">front view 2×48×32</text>
+      <line x1="414" y1="70" x2="438" y2="70" stroke="#4A5752" stroke-width="1.4" marker-end="url(#a)"/>
+      <rect x="440" y="22" width="112" height="96" rx="6" fill="#EEF6E8" stroke="#6AB23E" stroke-width="1.4"/>
+      <text x="450" y="40" font-size="9" font-weight="700" fill="#3A7A1C" letter-spacing="1">PL</text>
+      <text x="450" y="60" font-size="12" font-weight="700" fill="#15201B">DPU B1024</text>
+      <text x="450" y="78" font-size="9.5" fill="#4A5752">PersonNet int8</text>
+      <text x="450" y="92" font-size="9.5" fill="#4A5752">p(person)</text>
+      <text x="450" y="106" font-size="9.5" fill="#4A5752">0.174 ms / object</text>
+      <line x1="554" y1="70" x2="578" y2="70" stroke="#4A5752" stroke-width="1.4" marker-end="url(#a)"/>
+      <rect x="580" y="22" width="100" height="96" rx="6" fill="#E6F2FA" stroke="#138BCB" stroke-width="1.4"/>
+      <text x="590" y="40" font-size="9" font-weight="700" fill="#0A6497" letter-spacing="1">PS · ARM</text>
+      <text x="590" y="60" font-size="12" font-weight="700" fill="#15201B">Live display</text>
+      <text x="590" y="78" font-size="9.5" fill="#4A5752">people, distance,</text>
+      <text x="590" y="92" font-size="9.5" fill="#4A5752">bearing, p</text>
+      <text x="590" y="106" font-size="9.5" fill="#4A5752">DisplayPort</text>
+      <text x="0" y="12" font-size="9" fill="#4A5752">Every LiDAR turn (~95 ms)</text>
+      <text x="290" y="12" font-size="9" fill="#4A5752">Every map update / once per sweep</text>
+      <rect x="140" y="132" width="10" height="10" rx="2" fill="#EEF6E8" stroke="#6AB23E"/><text x="156" y="141" font-size="9" fill="#4A5752">programmable logic (our lidar-b1024 bitstream)</text>
+      <rect x="400" y="132" width="10" height="10" rx="2" fill="#E6F2FA" stroke="#138BCB"/><text x="416" y="141" font-size="9" fill="#4A5752">processing system (4× Cortex-A53, Ubuntu)</text>
+    </svg>
+  </div>
+
+  <div class="kpis">
+    <div><b class="g">0.51 ms</b><span>PL filtering per LiDAR turn</span></div>
+    <div><b class="g">0.174 ms</b><span>DPU inference per object</span></div>
+    <div><b class="b">48 / 52</b><span>people detected, unseen test set (int8)</span></div>
+    <div><b class="b">2 / 182</b><span>false alarms, unseen test set (int8)</span></div>
+  </div>
+
+  <div>
+    <h2>Key specifications</h2>
+    <table>
+      <tr><th>Parameter</th><th class="v">Value</th><th>Note</th></tr>
+      <tr><td>Platform</td><td class="v">AMD Kria KR260</td><td class="k">K26 SOM, Zynq UltraScale+ MPSoC</td></tr>
+      <tr><td>Sensor</td><td class="v">YDLIDAR X2</td><td class="k">2D, ~250 samples per turn, 10.5 turns/s</td></tr>
+      <tr><td>Field of view</td><td class="v">~140° × 75°</td><td class="k">azimuth window × servo tilt (nod −30…+45°)</td></tr>
+      <tr><td>Measurement range</td><td class="v">0.25 – 8 m</td><td class="k">objects are evaluated up to 5 m</td></tr>
+      <tr><td>Classifier</td><td class="v">PersonNet (model 4)</td><td class="k">CNN, ~159 k parameters, int8, threshold 0.75, one decision per ~7 s sweep</td></tr>
+      <tr><td>PL design</td><td class="v">300 / 600 MHz</td><td class="k">LUT 47 %, BRAM 75 %, DSP 22 %, 0 PL pins, timing met</td></tr>
+    </table>
+  </div>
+
+  <div class="foot"><span>NodScan · FPGA-accelerated 3D person detection</span><span>1 / 4</span></div>
+</section>
+
+<!-- ================= PAGE 2 ================= -->
+<section class="page">
+  <div class="top">
+    <img src="logo.png" alt="empa electronics">
+    <div class="doc"><b>NODSCAN DATASHEET</b><br>System and hardware</div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h2>Hardware</h2>
+      <table>
+        <tr><th>Part</th><th>Role</th></tr>
+        <tr><td>AMD Kria KR260 (K26 SOM)</td><td class="k">PS: 4× Cortex-A53, DDR4; PL: our design</td></tr>
+        <tr><td>YDLIDAR X2</td><td class="k">2D LiDAR, USB (cp210x)</td></tr>
+        <tr><td>Dynamixel XM430</td><td class="k">tilt servo, via U2D2 (USB, ftdi_sio)</td></tr>
+        <tr><td>DisplayPort monitor</td><td class="k">640×480 live view (DRM)</td></tr>
+        <tr><td>Bracket</td><td class="k">LiDAR lies flat; servo tilts the scan plane</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>Software stack</h2>
+      <table>
+        <tr><th>Layer</th><th>Version</th></tr>
+        <tr><td>OS</td><td class="k">Ubuntu 22.04, kernel 5.15.0-1080-xilinx-zynqmp</td></tr>
+        <tr><td>Runtime</td><td class="k">XRT 2.13.479 (zocl), VART 2.5 (native)</td></tr>
+        <tr><td>PL build</td><td class="k">Vitis 2025.2, Vitis HLS, DPUCZDX8G IP v4.1</td></tr>
+        <tr><td>Model build</td><td class="k">PyTorch → Vitis AI 2.5 quantizer → vai_c_xir</td></tr>
+        <tr><td>Application</td><td class="k">lidar_scan3d (C++, OpenCV), person_server_native</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <h2 class="pl">PL design: lidar-b1024</h2>
+    <p style="margin-bottom:2mm">A minimal custom KR260 platform (<code>kr260_lidar</code>): PS, clock wizard, three resets, AXI
+    interrupt controller and the HP/HPC ports to DDR; no PL pins are used. It is loaded at run time as one Kria app
+    (<code>xmutil loadapp lidar-b1024</code>).</p>
+    <div class="cols3">
+      <div class="box">
+        <h3>DPUCZDX8G B1024</h3>
+        <p class="note" style="font-size:8pt;color:#24302B">CNN processor. 300 MHz, DSPs at 600 MHz. Runs the compiled
+        PersonNet xmodel; instructions, weights and tensors in DDR through three 128-bit AXI masters.</p>
+      </div>
+      <div class="box">
+        <h3>lidar_filter (HLS)</h3>
+        <p class="note" style="font-size:8pt;color:#24302B">Per-turn point pipeline at 300 MHz: range gate, edge and thin-object
+        rules, line median 3/5, window cut, angle → x y z; time average and cross-line median on a tilt × azimuth grid in DDR.</p>
+      </div>
+      <div class="box">
+        <h3>Infrastructure</h3>
+        <p class="note" style="font-size:8pt;color:#24302B">clk_wiz (100 → 300 / 600 MHz), proc_sys_reset ×3, axi_intc collecting
+        the DPU and filter interrupts to GIC SPI 89, AXI interconnects for control and memory.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h3>Address map and memory ports</h3>
+      <table>
+        <tr><th>Block</th><th>Address</th><th>Port(s)</th></tr>
+        <tr><td>axi_intc_0</td><td class="mono">0x8000_0000</td><td class="mono">HPM0_LPD</td></tr>
+        <tr><td>DPUCZDX8G_1</td><td class="mono">0xA000_0000</td><td class="mono">HPC1, HP1, HP3</td></tr>
+        <tr><td>lidar_filter_1</td><td class="mono">0xA001_0000</td><td class="mono">HP0, HP2</td></tr>
+      </table>
+      <p class="note" style="margin-top:1.2mm">Control through HPM0_FPD (128 bit). Data through five 128-bit slave ports; HP ports are
+      non-coherent, so the host flushes / invalidates the CPU cache around each run.</p>
+    </div>
+    <div>
+      <h3>PL resources (routed)</h3>
+      <table>
+        <tr><th>Resource</th><th class="v">Used</th><th style="width:38%">Share</th><th class="v"></th></tr>
+        <tr><td>LUT</td><td class="v">54,624</td><td><div class="bar"><i style="width:47%"></i></div></td><td class="v">47 %</td></tr>
+        <tr><td>Flip-flop</td><td class="v">71,575</td><td><div class="bar"><i style="width:31%"></i></div></td><td class="v">31 %</td></tr>
+        <tr><td>BRAM</td><td class="v">107.5</td><td><div class="bar"><i style="width:75%"></i></div></td><td class="v">75 %</td></tr>
+        <tr><td>DSP</td><td class="v">273</td><td><div class="bar"><i style="width:22%"></i></div></td><td class="v">22 %</td></tr>
+        <tr><td>PL pins</td><td class="v">0</td><td></td><td class="v">0 %</td></tr>
+        <tr><td>Timing (WNS)</td><td class="v">+0.003 ns</td><td class="k">met</td><td></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <h2>Interfaces and configuration</h2>
+    <div class="cols">
+      <table>
+        <tr><th>lidar_filter argument</th><th>Meaning</th></tr>
+        <tr><td class="mono">in / out</td><td class="k">turn {angle, range, servo°} → points {x, y, z, order}</td></tr>
+        <tr><td class="mono">prm[64]</td><td class="k">float settings, written every turn (no rebuild)</td></tr>
+        <tr><td class="mono">ctrl</td><td class="k">on/off bits: edge, thin, line 3/5, flat, mirror, tavg, cross</td></tr>
+        <tr><td class="mono">mode</td><td class="k">0 = process a turn, 1 = clear the grid</td></tr>
+        <tr><td class="mono">count / state</td><td class="k">kept / removed / outside, version · grid in DDR</td></tr>
+      </table>
+      <table>
+        <tr><th>Run-time option / key</th><th>Effect</th></tr>
+        <tr><td class="mono">mode=top h= nod=lo:hi</td><td class="k">mounting height and tilt range</td></tr>
+        <tr><td class="mono">pl=1 · key p</td><td class="k">filters in the PL (default) or on the CPU</td></tr>
+        <tr><td class="mono">record=human|other</td><td class="k">save labelled objects for training</td></tr>
+        <tr><td class="mono">dump=1</td><td class="k">per-sweep maps and object log</td></tr>
+        <tr><td class="mono">keys m · b · 1–5</td><td class="k">mesh/points · learn background · filters</td></tr>
+      </table>
+    </div>
+    <p class="note" style="margin-top:1.4mm">AI link: Unix socket <code>~/lidar/ai/person.sock</code>; request = magic, count, count × 2×48×32 float32;
+    reply = magic, count, count × p(person). The scanner keeps running if the AI server is restarted.</p>
+  </div>
+
+  <div class="foot"><span>NodScan · FPGA-accelerated 3D person detection</span><span>2 / 4</span></div>
+</section>
+
+<!-- ================= PAGE 3 ================= -->
+<section class="page">
+  <div class="top">
+    <img src="logo.png" alt="empa electronics">
+    <div class="doc"><b>NODSCAN DATASHEET</b><br>Performance</div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h2>Scanning</h2>
+      <table>
+        <tr><th>Parameter</th><th class="v">Value</th></tr>
+        <tr><td>LiDAR rate</td><td class="v">10.5 turns/s</td></tr>
+        <tr><td>Samples per turn</td><td class="v">~250</td></tr>
+        <tr><td>Range gate</td><td class="v">0.25 – 8 m</td></tr>
+        <tr><td>Object range</td><td class="v">≤ 5 m</td></tr>
+        <tr><td>Tilt range (demo)</td><td class="v">−30° … +45°</td></tr>
+        <tr><td>Sweep time</td><td class="v">≈ 7 s</td></tr>
+        <tr><td>Front-view picture</td><td class="v">2 × 48 × 32, 5 cm cells</td></tr>
+        <tr><td>Picture extent</td><td class="v">1.6 m × 2.4 m</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2 class="pl">Processing time</h2>
+      <table>
+        <tr><th>Stage</th><th>Where</th><th class="v">Time</th></tr>
+        <tr><td>Turn filtering + x y z</td><td><span class="tag pl">PL</span></td><td class="v">0.51 ms / turn</td></tr>
+        <tr><td>Map: ground, objects, mesh</td><td><span class="tag ps">PS</span></td><td class="v">80 – 200 ms / update</td></tr>
+        <tr><td>PersonNet inference</td><td><span class="tag pl">PL</span></td><td class="v">0.174 ms / object</td></tr>
+        <tr><td>Decision</td><td><span class="tag ps">PS</span></td><td class="v">once per sweep</td></tr>
+      </table>
+      <p class="note" style="margin-top:1.4mm">The PL work per turn (0.51 ms) is about 0.5 % of the 95 ms between turns, so the
+      pipeline has headroom for sensors with far higher point rates.</p>
+    </div>
+  </div>
+
+  <div>
+    <h2>Detection accuracy (int8, on the board, threshold 0.75)</h2>
+    <table>
+      <tr><th>Test set</th><th>Model</th><th class="v">People found</th><th class="v">False alarms</th></tr>
+      <tr><td rowspan="2">Unseen place, older mounting<br><span class="note">52 people, 182 objects; never used for training</span></td>
+          <td>Model 3</td><td class="v">48 / 52 (92 %)</td><td class="v">4 / 182 (2.2 %)</td></tr>
+      <tr><td><b>Model 4</b></td><td class="v"><b>48 / 52 (92 %)</b></td><td class="v"><b>2 / 182 (1.1 %)</b></td></tr>
+      <tr><td rowspan="2">Demo setup, 0.8 m, PL filters<br><span class="note">39 people, 655 objects; held-out check below</span></td>
+          <td>Model 3</td><td class="v">29 / 39 (74 %)¹</td><td class="v">41 / 655 (6.3 %)¹</td></tr>
+      <tr><td><b>Model 4</b></td><td class="v"><b>37 / 39 (95 %)²</b></td><td class="v"><b>4 / 655 (0.6 %)²</b></td></tr>
+    </table>
+    <p class="note" style="margin-top:1.4mm">¹ float model. ² this room was part of model 4's training. Held-out check (float): with one person and the
+    empty-room recording left out of training, people found 13/15 → 14/15 and false alarms 16/164 → 4/164 (model 3 → model 4).
+    PC int8 simulation and the board agree: 0/234 decisions differ from float on the unseen set.</p>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h2 class="pl">PL filter equivalence</h2>
+      <table>
+        <tr><th>Check</th><th class="v">Result</th></tr>
+        <tr><td>Turns compared with the C++ reference</td><td class="v">1,098</td></tr>
+        <tr><td>Mismatching points</td><td class="v">0</td></tr>
+        <tr><td>Largest coordinate difference</td><td class="v">0.7 µm</td></tr>
+      </table>
+      <p class="note" style="margin-top:1.2mm">288 single turns + 810 turns of full sweeps, on the board. Line median and thin rule are
+      identical on PL and CPU; time and cross median run on a grid in the PL.</p>
+    </div>
+    <div>
+      <h2>Classifier</h2>
+      <table>
+        <tr><th>Item</th><th class="v">Value</th></tr>
+        <tr><td>Network</td><td class="v">4 × (conv 3×3, BN, ReLU) + 2 FC</td></tr>
+        <tr><td>Channels</td><td class="v">16 · 32 · 64 · 64 → 64 → 2</td></tr>
+        <tr><td>Parameters</td><td class="v">~159 k, int8</td></tr>
+        <tr><td>Input</td><td class="v">occupancy + depth, 2×48×32</td></tr>
+        <tr><td>Training data</td><td class="v">synthetic + recorded scans</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="foot"><span>NodScan · FPGA-accelerated 3D person detection</span><span>3 / 4</span></div>
+</section>
+
+<!-- ================= PAGE 4 ================= -->
+<section class="page">
+  <div class="top">
+    <img src="logo.png" alt="empa electronics">
+    <div class="doc"><b>NODSCAN DATASHEET</b><br>Typical application</div>
+  </div>
+
+  <div>
+    <h2>Typical application: room monitoring</h2>
+    <svg viewBox="0 0 680 250" width="100%" role="img" aria-label="Side view: LiDAR on a stand 0.8 m above the floor, tilt range from 30 degrees down to 45 degrees up, a person standing 1 to 3 m away inside the scanned area">
+      <line x1="20" y1="220" x2="670" y2="220" stroke="#8A9690" stroke-width="1.5"/>
+      <text x="22" y="238" font-size="10" fill="#4A5752">floor</text>
+      <!-- scale: 1 m = 150 px horizontal, 100 px vertical (z) ... use same 110 px per m -->
+      <rect x="62" y="132" width="12" height="88" fill="#C9D2CC"/>
+      <rect x="52" y="122" width="32" height="12" rx="3" fill="#15201B"/>
+      <circle cx="68" cy="128" r="4" fill="#E6F2FA"/>
+      <text x="90" y="118" font-size="10.5" font-weight="700" fill="#15201B">LiDAR + tilt servo</text>
+      <text x="90" y="132" font-size="9.5" fill="#4A5752">0.8 m above the floor</text>
+      <!-- tilt fan: origin 68,128 ; up 45deg, down 30deg, length 520 -->
+      <path d="M68 128 L 300 -104" stroke="#138BCB" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <path d="M68 128 L 227 220" stroke="#138BCB" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <polygon points="68,128 190,6 650,6 650,220 227,220" fill="#138BCB" fill-opacity=".07"/>
+      <text x="206" y="28" font-size="10" fill="#0A6497">+45°</text>
+      <text x="150" y="196" font-size="10" fill="#0A6497">−30°</text>
+      <!-- person at 2 m: x = 68+2*110=288 -->
+      <g fill="#4E9A28">
+        <circle cx="372" cy="40" r="11"/>
+        <rect x="360" y="53" width="24" height="70" rx="8"/>
+        <rect x="362" y="118" width="9" height="102" rx="4"/>
+        <rect x="373" y="118" width="9" height="102" rx="4"/>
+      </g>
+      <line x1="183" y1="230" x2="413" y2="230" stroke="#4A5752" stroke-width="1"/><line x1="183" y1="226" x2="183" y2="234" stroke="#4A5752"/><line x1="413" y1="226" x2="413" y2="234" stroke="#4A5752"/>
+      <text x="236" y="246" font-size="9.5" fill="#4A5752">1 – 3 m working distance</text>
+      <!-- chair -->
+      <g fill="none" stroke="#8A9690" stroke-width="3">
+        <path d="M520 220 V170 H560 V220 M560 170 V120"/>
+      </g>
+      <text x="508" y="110" font-size="9.5" fill="#4A5752">chairs, bags, doors:</text>
+      <text x="508" y="122" font-size="9.5" fill="#4A5752">rejected by PersonNet</text>
+      <text x="400" y="60" font-size="10.5" font-weight="700" fill="#3A7A1C">HUMAN DETECTED</text>
+      <text x="400" y="74" font-size="9.5" fill="#4A5752">distance, bearing, p</text>
+    </svg>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h3>Recommended settings</h3>
+      <table>
+        <tr><th>Setting</th><th class="v">Value</th></tr>
+        <tr><td>Mounting height</td><td class="v">0.8 m</td></tr>
+        <tr><td>Tilt range</td><td class="v">nod = −30 : 45</td></tr>
+        <tr><td>Calibration</td><td class="v">tdir = 1, level = 6, mirror = 1</td></tr>
+        <tr><td>Filters</td><td class="v">pl = 1 (PL)</td></tr>
+        <tr><td>Person threshold</td><td class="v">p &gt; 0.75, one vote per sweep</td></tr>
+        <tr><td>Working distance</td><td class="v">1 – 3 m (objects to 5 m)</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>Start-up (after every boot)</h3>
+<pre>sudo ~/lidar/start_pl.sh
+cd ~/lidar
+sudo ./lidar_scan3d drm mode=top h=0.8 \
+     nod=-30:45 tdir=1 level=6 mirror=1 pl=1</pre>
+      <p class="note" style="margin-top:1.4mm"><code>start_pl.sh</code> stops any AI server, loads <code>lidar-b1024</code>, starts the
+      native AI server with model 4 and frees the display for DRM output.</p>
+    </div>
+  </div>
+
+  <div class="cols" style="grid-template-columns: 1.05fr 1fr; align-items: start">
+    <div>
+      <h2>Display output</h2>
+      <img src="screen.png" alt="Live view: 3D point cloud, small map with numbered people, status panel" style="width:100%; border-radius:1.4mm; display:block">
+      <p class="note" style="margin-top:1mm">Display layout (illustration).</p>
+    </div>
+    <div style="padding-top:7mm">
+      <table>
+        <tr><th>Screen element</th><th>Content</th></tr>
+        <tr><td>3D view</td><td class="k">live point cloud; confirmed people in colour, the rest dim</td></tr>
+        <tr><td>Small map (top left)</td><td class="k">scanner, range arcs, window edges, numbered people</td></tr>
+        <tr><td>Panel header</td><td class="k">HUMAN DETECTED / NO HUMAN</td></tr>
+        <tr><td>People rows</td><td class="k">number, distance, bearing, p; nearest first (max 3)</td></tr>
+        <tr><td>Status rows</td><td class="k">tilt, sweep, LiDAR rate, filters PL / CPU, model, AI time</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="foot"><span>NodScan · FPGA-accelerated 3D person detection</span><span>4 / 4</span></div>
+</section>
+
+</body>
+</html>

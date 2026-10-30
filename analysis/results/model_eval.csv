@@ -1,0 +1,31 @@
+model,set,people,objects,found,false_alarms,recall,fa_rate
+v0_sentetik,"real3 (eski montaj, hic egitilmedi)",52,182,41,2,0.7885,0.011
+v0_sentetik,TEST oda 0.8 m (ft4 egitiminde var),39,655,30,34,0.7692,0.0519
+v0_sentetik,insan1 (kullanici) + bos1,15,271,12,14,0.8,0.0517
+v0_sentetik,tepe1 (1.6 m raf),22,930,21,147,0.9545,0.1581
+v0_sentetik,"zor negatifler (sandalye, yanlis)",0,610,0,61,,0.1
+v0_sentetik,sentetik val,373,1186,313,13,0.8391,0.011
+ft1,"real3 (eski montaj, hic egitilmedi)",52,182,47,4,0.9038,0.022
+ft1,TEST oda 0.8 m (ft4 egitiminde var),39,655,32,63,0.8205,0.0962
+ft1,insan1 (kullanici) + bos1,15,271,13,31,0.8667,0.1144
+ft1,tepe1 (1.6 m raf),22,930,22,189,1.0,0.2032
+ft1,"zor negatifler (sandalye, yanlis)",0,610,0,74,,0.1213
+ft1,sentetik val,373,1186,329,32,0.882,0.027
+ft2,"real3 (eski montaj, hic egitilmedi)",52,182,46,5,0.8846,0.0275
+ft2,TEST oda 0.8 m (ft4 egitiminde var),39,655,32,32,0.8205,0.0489
+ft2,insan1 (kullanici) + bos1,15,271,13,8,0.8667,0.0295
+ft2,tepe1 (1.6 m raf),22,930,22,157,1.0,0.1688
+ft2,"zor negatifler (sandalye, yanlis)",0,610,0,33,,0.0541
+ft2,sentetik val,373,1186,333,38,0.8928,0.032
+model3_ft3,"real3 (eski montaj, hic egitilmedi)",52,182,47,2,0.9038,0.011
+model3_ft3,TEST oda 0.8 m (ft4 egitiminde var),39,655,29,41,0.7436,0.0626
+model3_ft3,insan1 (kullanici) + bos1,15,271,13,21,0.8667,0.0775
+model3_ft3,tepe1 (1.6 m raf),22,930,22,5,1.0,0.0054
+model3_ft3,"zor negatifler (sandalye, yanlis)",0,610,0,8,,0.0131
+model3_ft3,sentetik val,373,1186,330,35,0.8847,0.0295
+model4_ft4,"real3 (eski montaj, hic egitilmedi)",52,182,48,2,0.9231,0.011
+model4_ft4,TEST oda 0.8 m (ft4 egitiminde var),39,655,36,3,0.9231,0.0046
+model4_ft4,insan1 (kullanici) + bos1,15,271,15,2,1.0,0.0074
+model4_ft4,tepe1 (1.6 m raf),22,930,22,6,1.0,0.0065
+model4_ft4,"zor negatifler (sandalye, yanlis)",0,610,0,12,,0.0197
+model4_ft4,sentetik val,373,1186,331,28,0.8874,0.0236

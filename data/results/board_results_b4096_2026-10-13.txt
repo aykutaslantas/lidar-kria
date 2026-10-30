@@ -1,0 +1,57 @@
+PERSONNET ON THE KV260 DPU B4096 - RESULTS (2026-10-13)
+
+======================================================================
+STEP 1 - quantize_compile.py in xilinx/vitis-ai-cpu:2.5 (torch 1.10.1)
+======================================================================
+[1] float model, max difference to the stored probabilities: 1.67e-06
+    float: threshold 0.7: people found 48/52, false alarms 5/182
+[2] calibration done (600 samples, calib.npz)
+[3] int8 : threshold 0.7: people found 48/52, false alarms 5/182
+    int8 vs float: mean |difference| 0.023, decisions that differ 0/234
+[4] compiled/person_cnn.xmodel
+    Target architecture: DPUCZDX8G_ISA1_B4096
+    Total device subgraph number 3, DPU subgraph number 1
+    md5 557e437c972d8970e7da5d49e25dfee4
+[5] xdputil cannot run in the PC image (needs XRT); checked with xir and on the board instead.
+
+No change to model.py was needed: vai_q_pytorch 2.5 accepted nn.Flatten. Weights unchanged.
+Full printout: quantize_compile_log.txt
+
+======================================================================
+SUBGRAPHS OF person_cnn.xmodel
+======================================================================
+USER  subgraph_PersonNet__input_0                                  1 op   (the input)
+DPU   ...Linear_1__input_27(TransferMatMulToConv2d)              24 ops  (the WHOLE network)
+CPU   ...Linear_3__716_fix_                                         1 op   (int8 -> float of the output only;
+                                                                            the board program does this itself)
+DPU subgraph: fingerprint 0x101000016010407, DPUCZDX8G_ISA1_B4096
+  input  PersonNet__input_0_fix                                [1, 48, 32, 2] NHWC int8, fix_point 6 (x * 64)
+  output PersonNet__..._Linear_3__716_fix                      [1, 2] int8, fix_point 2 (logit = int8 / 4)
+
+======================================================================
+STEP 4 - person_test.cpp on the board (VART, inside the lidar-ai container)
+======================================================================
+3 subgraphs, 1 on the DPU
+input  PersonNet__input_0_fix shape [1 48 32 2] fix_point 6
+output PersonNet__..._Linear_3__716_fix 2 dims, last 2, fix_point 2
+234 test inputs, batch 1
+first 5:  p_dpu / p_float:  0.000/0.000  0.000/0.000  0.000/0.000  0.000/0.000  0.378/0.179
+DPU vs float: max |difference| 0.226, mean 0.0228, decisions that differ 0/234
+DPU: threshold 0.7: people found 48/52, false alarms 5/182
+DPU time: 0.149 ms per call (234 calls, batch 1) = 0.149 ms per inference
+
+======================================================================
+WHY THE MAX DIFFERENCE IS 0.226 (not "a few hundredths")
+======================================================================
+The board is bit-identical to Vitis AI's own int8 simulation on the PC:
+  PC int8 simulation vs float: max 0.226, mean 0.0228, first 5 p_int8: 0.000 0.000 0.000 0.000 0.378
+So the difference comes from the 8-bit quantisation of the model, not from the board program.
+The 5 largest differences (index: p_float -> p_int8), all objects the float model was unsure about,
+all below 0.7 in both, so no decision changes:
+  #116  0.336 -> 0.562
+  #162  0.402 -> 0.622
+  #147  0.220 -> 0.438
+  #4    0.179 -> 0.378
+  #88   0.253 -> 0.438
+If these middle cases should be closer: quantisation-aware training (QAT) or calibration samples with more
+borderline objects. Not done, because the model must not be changed without your decision.

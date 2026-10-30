@@ -1,0 +1,234 @@
+KV260 DPU B4096 SETUP AND MODEL DEPLOYMENT GUIDE
+As of 2026-10-13
+
+======================================================================
+1. WHAT IS ALREADY SET UP
+======================================================================
+The board runs a B4096 DPU at 300 MHz with the Vitis AI 2.5 runtime in a
+Docker image. Any model you deploy must be compiled for exactly this DPU and
+this Vitis AI version.
+
+  Board              AMD Kria KV260, Ubuntu 22.04.5, ubuntu@192.168.100.237
+  PL firmware (app)  kv260-benchmark-b4096 from github.com/Xilinx/kria-apps-firmware
+                     files in /lib/firmware/xilinx/kv260-benchmark-b4096/
+  DPU                DPUCZDX8G_ISA1_B4096, 1 core, 300 MHz, IP v4.0.0, at 0xa0010000
+  DPU fingerprint    0x101000016010407   (a B3136 would end in ...406)
+  Runtime            Vitis AI 2.5.0 (VART, XIR, Vitis AI Library), inside Docker
+  Docker image       lidar-ai = xilinx/smartcam:2022.1 + numpy, g++, wget
+  Runtime config     /etc/vart.conf =
+                     firmware: /lib/firmware/xilinx/kv260-benchmark-b4096/kv260-benchmark-b4096.xclbin
+  Project folder     ~/lidar on the board  =  /lidar inside the container
+  Models folder      ~/lidar/ai/models     =  /usr/share/vitis_ai_library/models inside the container
+  Lidar scanner      ~/lidar/lidar_scan3d (X2 + Dynamixel), saves .ply scans
+
+The Vitis AI Library in the image already contains PointPillars
+(libvitis_ai_library-pointpillars.so 2.5.0) and FaceDetect. The smartcam app
+itself is not used, only its runtime.
+
+======================================================================
+2. DAILY START
+======================================================================
+After every reboot, load the DPU and start the container. Everything
+DPU-related runs inside the container.
+
+1. Load the B4096 into the PL (board prompt ubuntu@kria:~$):
+
+     sudo xmutil unloadapp
+     sudo xmutil loadapp kv260-benchmark-b4096
+
+2. Start the container:
+
+     sudo docker run --rm -it --privileged --net=host \
+       -v /dev:/dev -v /sys:/sys -v /run:/run \
+       -v /lib/firmware/xilinx:/lib/firmware/xilinx -v /etc/vart.conf:/etc/vart.conf \
+       -v /home/ubuntu/lidar:/lidar -w /lidar/ai \
+       -v /home/ubuntu/lidar/ai/models:/usr/share/vitis_ai_library/models \
+       lidar-ai bash
+
+3. Check the DPU (container prompt root@kria:/lidar/ai#):
+     xdputil query
+   It must show DPUCZDX8G_ISA1_B4096 and fingerprint 0x101000016010407.
+
+Two prompts, two places:
+  ubuntu@kria:...$       = the board: xmutil, docker build, docker run, the lidar scanner
+  root@kria:/lidar/ai#   = inside the container: xdputil, compiling and running DPU programs
+
+The container forgets everything installed with apt-get when it exits (--rm).
+Files written under /lidar stay on the board. Leave with: exit
+
+======================================================================
+3. PREPARING YOUR TRAINED MODEL FOR OUR DPU
+======================================================================
+A float model (PyTorch .pth or TensorFlow) cannot run on the DPU. It must be
+quantised to int8 and compiled to an .xmodel for our exact DPU, with
+Vitis AI 2.5 tools. An .xmodel made with Vitis AI 3.x may not load on our
+2.5 runtime.
+
+1. Run the Vitis AI 2.5 tools on a Linux PC (WSL works): Docker image
+   xilinx/vitis-ai-cpu:2.5, or the GPU image built from the Vitis-AI repo at
+   tag v2.5. For PyTorch:  conda activate vitis-ai-pytorch
+
+2. Quantise with vai_q_pytorch (pytorch_nndct.apis.torch_quantizer):
+   - quant_mode="calib": run 100 to 1000 real input samples (our scans),
+     then export_quant_config()
+   - quant_mode="test": run once more, then export_xmodel(deploy_check=False)
+     Output: <Net>_int.xmodel
+
+3. Create arch.json for our DPU, exactly this content:
+
+     {"fingerprint":"0x101000016010407"}
+
+4. Compile:
+
+     vai_c_xir -x quantize_result/<Net>_int.xmodel -a arch.json -o compiled -n <model_name>
+
+5. Check the result:
+     xdputil xmodel compiled/<model_name>.xmodel -l
+   It must list "DPU Arch":"DPUCZDX8G_ISA1_B4096" and our fingerprint.
+   Subgraphs marked "device":"CPU" are layers the DPU cannot run; they work
+   but are slow, so keep them few.
+
+DPU-friendly layers: Conv2d, ConvTranspose2d, depthwise conv, BatchNorm
+(folded), ReLU/ReLU6/LeakyReLU, MaxPool/AvgPool, concat, add, upsample.
+Avoid custom ops in the middle of the network.
+
+If your model is PointPillars trained with AMD's model-zoo code
+(pt_pointpillars_kitti_12000_100_10.8G_2.5): its scripts quantise and split it
+into the same two parts we already run, the pillar network (..._0_pt) and the
+RPN (..._1_pt). You also need the config <name>_officialcfg.prototxt with your
+point_cloud_range, voxel_size and class_names; the board library reads it at
+load time.
+
+======================================================================
+4. OUR LIDAR SCAN DATA
+======================================================================
+Each scan is an ASCII .ply in metres, in the scanner's own frame. Train and
+run your model on exactly this frame, or convert in both places the same way.
+
+  File         ~/lidar/<name>.ply, written by lidar_scan3d on s (stop) or q (quit)
+  Vertex line  x y z red green blue   (float metres; colour 0..255 = object colour,
+               not intensity)
+  Faces        optional "3 a b c" triangle lines after the vertices (live mesh);
+               ignore them
+  Origin       the lidar centre (pan axis offset OFFSET_M = -0.045 m already corrected)
+  Axes         x = straight ahead (servo home), y = sideways, z = up
+  Floor        about 0.86 to 1.00 m below the lidar (z = -0.86 to -1.00);
+               the scanner prints "ground ... at X m"
+  Window       90 deg wide (pan -45..+45) x 180 deg tall (up to straight down,
+               minus the stand)
+  Size         about 8,000 to 10,000 points per sweep, about 9 s per sweep
+  Intensity    none: the X2 does not measure it (PointPillars expects a 4th value;
+               we pass a constant)
+
+Example scans with two people standing: front2.ply, front_1013.ply
+(ask for the files).
+
+======================================================================
+5. RUNNING YOUR MODEL ON THE BOARD
+======================================================================
+Put each compiled model in its own folder:
+  ~/lidar/ai/models/<model_name>/<model_name>.xmodel
+The library then finds it by name.
+
+PointPillars-style model (two parts + config):
+Use our test program ~/lidar/ai/pp_test.cpp, changing only the model names.
+
+1. Copy the <name>_0_pt/ and <name>_1_pt/ folders (each with its .xmodel and
+   _officialcfg.prototxt) into ~/lidar/ai/models/
+
+2. In pp_test.cpp, change the two names in
+     PointPillars::create("...0_pt", "...1_pt")
+   and the class list NAMES[].
+
+3. Inside the container, build and run:
+
+     apt-get update && apt-get install -y libopencv-core-dev libprotobuf-dev libgoogle-glog-dev libjson-c-dev
+     g++ -std=c++17 -O2 pp_test.cpp -o pp_test -I/usr/include/opencv4 -lvitis_ai_library-pointpillars -lvitis_ai_library-dpu_task -lvitis_ai_library-xnnpp -lvitis_ai_library-model_config -lvitis_ai_library-math -lvart-util -lxir -pthread -lopencv_core
+     ./pp_test /lidar/front.ply -0.86 0.3
+
+   Arguments: scan file, floor height z in our frame, constant intensity.
+   pp_test shifts z so our floor lands at KITTI's -1.73 m. If you trained on
+   our frame directly, pass -1.73 as floor height (no shift).
+
+Any other model (one .xmodel):
+We run it with VART (vart::Runner): copy the input into the input tensor,
+execute_async, wait, read the output tensor. Send us the input shape and
+pre-processing (scaling, normalisation, layout) and the meaning of each
+output, and we write the board program.
+
+======================================================================
+6. PROVEN RESULTS SO FAR
+======================================================================
+The whole chain works: firmware, runtime, models compiled for our fingerprint,
+and real-time inference.
+
+  Face detection, USB webcam 640x480 MJPG
+    model     densebox_640_360 (AMD model zoo, B4096)
+    DPU time  6.7 to 9.0 ms per frame
+    result    24 fps (camera limit), FACE 1.00 on a turned head, no false faces
+
+  3D detection on our scan
+    model     pointpillars_kitti_12000_0_pt + _1_pt (KITTI)
+    DPU time  34.8 ms per scan
+    result    runs, but no useful detections: KITTI street data is too
+              different from our indoor scans
+
+The KITTI PointPillars result is why we train on our own data. KITTI is
+licensed CC BY-NC-SA 3.0 (non-commercial), so the AMD Day demo should use a
+model trained only on our scans.
+
+======================================================================
+7. PITFALLS WE ALREADY HIT
+======================================================================
+  Symptom:  permission denied ... docker.sock
+  Fix:      sudo docker ...   (user is not in the docker group)
+
+  Symptom:  xdputil: No module named 'numpy'
+  Fix:      already in the lidar-ai image
+
+  Symptom:  fatal error: opencv2/...hpp, google/protobuf/..., glog/logging.h
+  Cause:    the image has the libraries but no header files
+  Fix:      inside the container:
+            apt-get install -y libopencv-core-dev libopencv-imgproc-dev libopencv-videoio-dev libprotobuf-dev libgoogle-glog-dev libjson-c-dev
+
+  Symptom:  cannot find -ljson-c / -lglog
+  Fix:      leave these -l flags out (only run-time .so.N files exist)
+
+  Symptom:  Permission denied writing into ~/lidar/ai
+  Cause:    folder created as root inside the container
+  Fix:      sudo chown -R ubuntu:ubuntu ~/lidar/ai
+
+  Symptom:  Ubuntu's vitis-ai-runtime 2.0 package has no xdputil
+  Fix:      use the Docker image
+
+  Symptom:  black or no camera frames
+  Cause:    odd camera modes (640x642)
+  Fix:      use a normal webcam at 640x480
+
+  Symptom:  kmssink fails inside the container (no picture on the monitor)
+  Status:   open issue; run with "none" and look at snap.jpg
+
+  Note:     model-zoo score threshold lowered to 0.05 for tests;
+            original in *_officialcfg.prototxt.bak
+
+To stop reinstalling packages, rebuild the image once with all of them in
+~/lidar/ai/Dockerfile.
+
+======================================================================
+8. WHAT TO SEND BACK TO US
+======================================================================
+[ ] The compiled .xmodel file(s), made with Vitis AI 2.5 and
+    arch.json = {"fingerprint":"0x101000016010407"}
+[ ] The "xdputil xmodel <file> -l" output (proves the fingerprint and shows
+    CPU subgraphs)
+[ ] Model type: PointPillars-style (two parts + _officialcfg.prototxt) or a
+    single network
+[ ] Input: shape, coordinate frame (ours or shifted), pre-processing,
+    intensity value used
+[ ] Output: class names in order, box format (x, y, z, sizes, yaw) or
+    per-point labels, score threshold
+[ ] Training data used, so we can confirm it is only our own scans
+    (licence for AMD Day)
+
+With these, the board side is a copy into ~/lidar/ai/models/ and one run of
+pp_test (or a short VART program for other models).

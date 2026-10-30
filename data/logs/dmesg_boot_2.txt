@@ -1,0 +1,384 @@
+cdDevice= 1.98
+[    8.044733] usb 1-1.1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+[    8.054185] usb 1-1.1: Product: Ultra Fast Media
+[    8.060982] usb 1-1.1: Manufacturer: Generic
+[    8.067322] usb 1-1.1: SerialNumber: 000000225001
+[    8.075168] usb-storage 1-1.1:1.0: USB Mass Storage device detected
+[    8.084183] scsi host0: usb-storage 1-1.1:1.0
+[    8.172404] usb 1-1.2: new high-speed USB device number 4 using xhci-hcd
+[    8.284963] usb 1-1.2: New USB device found, idVendor=0403, idProduct=6014, bcdDevice= 9.00
+[    8.295552] usb 1-1.2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+[    8.304995] usb 1-1.2: Product: USB <-> Serial Converter
+[    8.312428] usb 1-1.2: Manufacturer: FTDI
+[    8.318535] usb 1-1.2: SerialNumber: FT89FLDB
+[    8.504430] usb 2-1: new SuperSpeed USB device number 2 using xhci-hcd
+[    8.532472] usb 4-1: new SuperSpeed USB device number 2 using xhci-hcd
+[    8.541403] usb 2-1: New USB device found, idVendor=0424, idProduct=5743, bcdDevice= 1.21
+[    8.551664] usb 2-1: New USB device strings: Mfr=2, Product=3, SerialNumber=0
+[    8.560892] usb 2-1: Product: USB5734
+[    8.566610] usb 2-1: Manufacturer: Microchip Tech
+[    8.573799] usb 4-1: New USB device found, idVendor=0424, idProduct=5742, bcdDevice= 1.21
+[    8.584066] usb 4-1: New USB device strings: Mfr=2, Product=3, SerialNumber=0
+[    8.593279] usb 4-1: Product: USB5734
+[    8.599004] usb 4-1: Manufacturer: Microchip Tech
+[    8.659086] hub 4-1:1.0: USB hub found
+[    8.665361] hub 2-1:1.0: USB hub found
+[    8.671266] hub 4-1:1.0: 2 ports detected
+[    8.677502] hub 2-1:1.0: 3 ports detected
+[    8.695232] async_tx: api initialized (async)
+[    9.097246] scsi 0:0:0:0: Direct-Access     Generic  Ultra HS-COMBO   1.98 PQ: 0 ANSI: 0
+[    9.108725] sd 0:0:0:0: Attached scsi generic sg0 type 0
+[    9.116827] sd 0:0:0:0: [sda] 124735488 512-byte logical blocks: (63.9 GB/59.5 GiB)
+[    9.127176] sd 0:0:0:0: [sda] Write Protect is off
+[    9.134768] sd 0:0:0:0: [sda] No Caching mode page found
+[    9.142281] sd 0:0:0:0: [sda] Assuming drive cache: write through
+[    9.154859]  sda: sda1 sda2
+[    9.162347] sd 0:0:0:0: [sda] Attached SCSI removable disk
+[   11.132746] EXT4-fs (sda2): mounted filesystem with ordered data mode. Opts: (null). Quota mode: none.
+[   12.517252] systemd[1]: System time before build time, advancing clock.
+[   12.639531] systemd[1]: Inserted module 'autofs4'
+[   12.779835] systemd[1]: systemd 249.11-0ubuntu3.22 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT +GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY -P11KIT -QRENCODE +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified)
+[   12.816059] systemd[1]: Detected architecture arm64.
+[   12.835622] systemd[1]: Hostname set to <kria>.
+[   15.316491] systemd[1]: Configuration file /run/systemd/system/netplan-ovs-cleanup.service is marked world-inaccessible. This has no effect as configuration data is accessible via APIs without restrictions. Proceeding anyway.
+[   15.520628] systemd[1]: /lib/systemd/system/snapd.service:23: Unknown key name 'RestartMode' in section 'Service', ignoring.
+[   15.866466] systemd[1]: Queued start job for default target Graphical Interface.
+[   15.882274] systemd[1]: Created slice Slice /system/modprobe.
+[   15.895883] systemd[1]: Created slice Slice /system/serial-getty.
+[   15.909689] systemd[1]: Created slice Slice /system/systemd-fsck.
+[   15.922528] systemd[1]: Created slice User and Session Slice.
+[   15.934179] systemd[1]: Started Dispatch Password Requests to Console Directory Watch.
+[   15.948012] systemd[1]: Started Forward Password Requests to Wall Directory Watch.
+[   15.962051] systemd[1]: Set up automount Arbitrary Executable File Formats File System Automount Point.
+[   15.977328] systemd[1]: Reached target Local Encrypted Volumes.
+[   15.989238] systemd[1]: Reached target Slice Units.
+[   15.999913] systemd[1]: Reached target Mounting snaps.
+[   16.010909] systemd[1]: Reached target Swaps.
+[   16.021094] systemd[1]: Reached target Local Verity Protected Volumes.
+[   16.033830] systemd[1]: Listening on Device-mapper event daemon FIFOs.
+[   16.046654] systemd[1]: Listening on LVM2 poll daemon socket.
+[   16.058670] systemd[1]: Listening on multipathd control socket.
+[   16.084604] systemd[1]: Listening on RPCbind Server Activation Socket.
+[   16.098073] systemd[1]: Listening on Syslog Socket.
+[   16.109432] systemd[1]: Listening on fsck to fsckd communication Socket.
+[   16.122372] systemd[1]: Listening on initctl Compatibility Named Pipe.
+[   16.135663] systemd[1]: Listening on Journal Audit Socket.
+[   16.147492] systemd[1]: Listening on Journal Socket (/dev/log).
+[   16.159995] systemd[1]: Listening on Journal Socket.
+[   16.171779] systemd[1]: Listening on udev Control Socket.
+[   16.183630] systemd[1]: Listening on udev Kernel Socket.
+[   16.198436] systemd[1]: Mounting Huge Pages File System...
+[   16.213752] systemd[1]: Mounting POSIX Message Queue File System...
+[   16.230347] systemd[1]: Mounting Kernel Debug File System...
+[   16.246248] systemd[1]: Mounting Kernel Trace File System...
+[   16.264685] systemd[1]: Starting Journal Service...
+[   16.275966] systemd[1]: Condition check resulted in Kernel Module supporting RPCSEC_GSS being skipped.
+[   16.292943] systemd[1]: Starting Set the console keyboard layout...
+[   16.310206] systemd[1]: Starting Create List of Static Device Nodes...
+[   16.327015] systemd[1]: Starting Monitoring of LVM2 mirrors, snapshots etc. using dmeventd or progress polling...
+[   16.343440] systemd[1]: Condition check resulted in LXD - agent being skipped.
+[   16.357469] systemd[1]: Starting Load Kernel Module configfs...
+[   16.373418] systemd[1]: Starting Load Kernel Module drm...
+[   16.389123] systemd[1]: Starting Load Kernel Module efi_pstore...
+[   16.405742] systemd[1]: Starting Load Kernel Module fuse...
+[   16.418035] systemd[1]: Condition check resulted in File System Check on Root Device being skipped.
+[   16.453661] systemd[1]: Starting Load Kernel Modules...
+[   16.469071] systemd[1]: Starting Remount Root and Kernel File Systems...
+[   16.486231] systemd[1]: Starting Coldplug All udev Devices...
+[   16.506168] systemd[1]: Mounted Huge Pages File System.
+[   16.517616] systemd[1]: Mounted POSIX Message Queue File System.
+[   16.526534] EXT4-fs (sda2): re-mounted. Opts: discard,errors=remount-ro. Quota mode: none.
+[   16.544160] systemd[1]: Started Journal Service.
+[   16.577258] dmaproxy: module is from the staging directory, the quality is unknown, you have been warned.
+[   16.695622] systemd-journald[567]: Received client request to flush runtime journal.
+[   16.791634] alua: device handler registered
+[   16.813812] emc: device handler registered
+[   16.852825] rdac: device handler registered
+[   16.876470] systemd-journald[567]: File /var/log/journal/b57d2a53f1b14b46a3c357ea307d780e/system.journal corrupted or uncleanly shut down, renaming and replacing.
+[   39.513509] OF: overlay: WARNING: memory leak will occur if overlay removed, property: /fpga-full/firmware-name
+[   39.525432] OF: overlay: WARNING: memory leak will occur if overlay removed, property: /fpga-full/resets
+[   48.392679] overlayfs: idmapped layers are currently not supported
+[   48.421059] overlayfs: idmapped layers are currently not supported
+
+Ubuntu 22.04.5 LTS kria ttyPS1
+
+kria login: [  399.777268] OF: overlay: WARNING: memory leak will occur if overlay removed, property: /fpga-full/firmware-name
+[  399.787437] OF: overlay: WARNING: memory leak will occur if overlay removed, property: /fpga-full/resets
+[  399.797263] OF: overlay: WARNING: memory leak will occur if overlay removed, property: /axi/display@fd4a0000/status
+[  399.807761] OF: overlay: WARNING: memory leak will occur if overlay removed, property: /axi/display@fd4a0000/zynqmp-dp-snd-pcm0/status
+[  399.819873] OF: overlay: WARNING: memory leak will occur if overlay removed, property: /axi/display@fd4a0000/zynqmp-dp-snd-pcm1/status
+[  399.832062] OF: overlay: WARNING: memory leak will occur if overlay removed, property: /axi/display@fd4a0000/zynqmp-dp-snd-card/status
+[  399.844210] OF: overlay: WARNING: memory leak will occur if overlay removed, property: /axi/display@fd4a0000/zynqmp-dp-snd-codec0/status
+[  399.957697] zocl-drm axi:zyxclmm_drm: IRQ index 8 not found
+[  524.075843] Unable to handle kernel paging request at virtual address a1a43331818bf4d1
+[  524.083892] Mem abort info:
+[  524.086691]   ESR = 0x0000000096000004
+[  524.090467]   EC = 0x25: DABT (current EL), IL = 32 bits
+[  524.095823]   SET = 0, FnV = 0
+[  524.098895]   EA = 0, S1PTW = 0
+[  524.102068]   FSC = 0x04: level 0 translation fault
+[  524.107049] Data abort info:
+[  524.109984]   ISV = 0, ISS = 0x00000004
+[  524.113857]   CM = 0, WnR = 0
+[  524.116850] [a1a43331818bf4d1] address between user and kernel address ranges
+[  524.124044] Internal error: Oops: 0000000096000004 [#1] SMP
+[  524.129651] Modules linked in: zocl nf_conntrack_netlink xt_conntrack xt_MASQUERADE bridge xt_set ip_set nft_counter nft_chain_nat nf_nat nf_conntrack nf_defrag_ipv6 nf_defrag_ipv4 xt_addrtype nft_compat nf_tables nfnetlink binfmt_misc ftdi_sio cp210x usbserial ina260_adc tpm_tis_spi mali(C) uio_pdrv_genirq sch_fq_codel dm_multipath scsi_dh_rdac scsi_dh_emc scsi_dh_alua usb5744 dmaproxy(C) efi_pstore ip_tables x_tables autofs4 raid10 raid456 async_raid6_recov async_memcpy async_pq async_xor async_tx raid1 raid0 multipath linear da9121_regulator i2c_mux_pca954x crct10dif_ce rtc_zynqmp i2c_cadence spi_zynqmp_gqspi zynqmp_dpsub aes_neon_bs aes_neon_blk crypto_simd cryptd
+[  524.189260] CPU: 1 PID: 3505 Comm: person_server Tainted: G         C        5.15.0-1080-xilinx-zynqmp #84-Ubuntu
+[  524.199576] Hardware name: ZynqMP KR260 revB (DT)
+[  524.204299] pstate: a0400005 (NzCv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[  524.211295] pc : kmem_cache_alloc_trace+0x100/0x354
+[  524.216209] lr : kmem_cache_alloc_trace+0xcc/0x354
+[  524.221033] sp : ffff80000b293a00
+[  524.224357] x29: ffff80000b293a20 x28: ffff80000b293bb8 x27: ffffcfdd4690e000
+[  524.231537] x26: 000000000000e16e x25: ffffcfdd46c40000 x24: 00000000000000f8
+[  524.238714] x23: ffffcfdcf41065d8 x22: 0000000000000dc0 x21: 0000000000000000
+[  524.245884] x20: ffffcfdd463d67c0 x19: ffff583680001300 x18: 0000000000000000
+[  524.253054] x17: 0000000000000000 x16: ffffcfdd4417ab20 x15: 0000fffff0fa3460
+[  524.260232] x14: 0000000000000000 x13: 0000000000000000 x12: 0000000000000000
+[  524.267402] x11: 0000000000000040 x10: ffff583683e9f848 x9 : ffffcfdd4417acac
+[  524.274571] x8 : ffff582ef7313258 x7 : 0000000000000000 x6 : 0000000000000000
+[  524.281741] x5 : ffff582ef7313230 x4 : 21d12fc3ac22adf5 x3 : 0000000000000080
+[  524.288911] x2 : d1f48b813133a4a1 x1 : 0000000000000dc0 x0 : a1a43331818bf451
+[  524.296091] Call trace:
+[  524.298550]  kmem_cache_alloc_trace+0x100/0x354
+[  524.303113]  kds_alloc_command+0x38/0xc0 [zocl]
+[  524.307714]  zocl_command_ioctl+0x90/0x4c4 [zocl]
+[  524.312478]  zocl_execbuf_ioctl+0x1c/0x30 [zocl]
+[  524.317156]  drm_ioctl_kernel+0xd4/0x124
+[  524.321097]  drm_ioctl+0x2b4/0x5f0
+[  524.324508]  __arm64_sys_ioctl+0xb0/0xfc
+[  524.328449]  invoke_syscall+0x68/0xe0
+[  524.332129]  el0_svc_common.constprop.0+0x54/0x184
+[  524.336938]  do_el0_svc+0x30/0xac
+[  524.340262]  el0_svc+0x28/0xb0
+[  524.343326]  el0t_64_sync_handler+0xa4/0x12c
+[  524.347614]  el0t_64_sync+0x1a4/0x1a8
+[  524.351291] Code: b9402a63 f9405e64 8b030002 dac00c42 (f8636814)
+[  524.357409] ---[ end trace 57c5f47838bcef16 ]---
+[  524.366022] zocl-drm axi:zyxclmm_drm:  ffff583685247410 _kds_fini_client: Client pid(3505) has 1 opening context for 0 slot
+[  524.377317] zocl-drm axi:zyxclmm_drm:  ffff583685247410 kds_del_context: Client pid(3505) del context Domain(0) CU(0x0)
+[  524.388207] zocl-drm axi:zyxclmm_drm:  ffff583685247410 _kds_fini_client: Removing CU Domain[0] CU Index [0]
+[  524.398135] [drm] bitstream 58e67848-75ea-02f9-bbb1-a7904fffe459 unlocked, ref=1
+[  524.398172] zocl-drm axi:zyxclmm_drm: zocl_destroy_client: client exits pid(3505)
+[  524.413358] zocl-drm axi:zyxclmm_drm:  ffff583685247410 _kds_fini_client: Client pid(3505) has 1 opening context for 0 slot
+[  524.424629] zocl-drm axi:zyxclmm_drm:  ffff583685247410 kds_del_context: Client pid(3505) del context Domain(0) CU(0x0)
+[  524.429367] Unable to handle kernel paging request at virtual address a1a43331818bf4d1
+[  524.435522] zocl-drm axi:zyxclmm_drm:  ffff583685247410 _kds_fini_client: Removing CU Domain[0] CU Index [0]
+[  524.443692] Mem abort info:
+[  524.453418] [drm] bitstream 58e67848-75ea-02f9-bbb1-a7904fffe459 unlocked, ref=0
+[  524.453452] zocl-drm axi:zyxclmm_drm: zocl_destroy_client: client exits pid(3505)
+[  524.453798] zocl-drm axi:zyxclmm_drm: zocl_destroy_client: client exits pid(3505)
+[  524.456331]   ESR = 0x0000000096000004
+[  524.456339]   EC = 0x25: DABT (current EL), IL = 32 bits
+[  524.456343]   SET = 0, FnV = 0
+[  524.456346]   EA = 0, S1PTW = 0
+[  524.456349]   FSC = 0x04: level 0 translation fault
+[  524.456352] Data abort info:
+[  524.456353]   ISV = 0, ISS = 0x00000004
+[  524.456356]   CM = 0, WnR = 0
+[  524.520750] [a1a43331818bf4d1] address between user and kernel address ranges
+[  524.530332] Internal error: Oops: 0000000096000004 [#2] SMP
+[  524.538288] Modules linked in: zocl nf_conntrack_netlink xt_conntrack xt_MASQUERADE bridge xt_set ip_set nft_counter nft_chain_nat nf_nat nf_conntrack nf_defrag_ipv6 nf_defrag_ipv4 xt_addrtype nft_compat nf_tables nfnetlink binfmt_misc ftdi_sio cp210x usbserial ina260_adc tpm_tis_spi mali(C) uio_pdrv_genirq sch_fq_codel dm_multipath scsi_dh_rdac scsi_dh_emc scsi_dh_alua usb5744 dmaproxy(C) efi_pstore ip_tables x_tables autofs4 raid10 raid456 async_raid6_recov async_memcpy async_pq async_xor async_tx raid1 raid0 multipath linear da9121_regulator i2c_mux_pca954x crct10dif_ce rtc_zynqmp i2c_cadence spi_zynqmp_gqspi zynqmp_dpsub aes_neon_bs aes_neon_blk crypto_simd cryptd
+[  524.605403] CPU: 1 PID: 3869 Comm: appsrc0:src Tainted: G      D  C        5.15.0-1080-xilinx-zynqmp #84-Ubuntu
+[  524.618212] Hardware name: ZynqMP KR260 revB (DT)
+[  524.625627] pstate: a0400005 (NzCv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[  524.635338] pc : kmem_cache_alloc_trace+0x100/0x354
+[  524.642950] lr : kmem_cache_alloc_trace+0xcc/0x354
+[  524.650458] sp : ffff800009f53870
+[  524.656369] x29: ffff800009f53890 x28: 0000000000000000 x27: ffffcfdd4690e000
+[  524.666046] x26: 000000000000e16e x25: ffffcfdd46c40000 x24: 0000000000000098
+[  524.675619] x23: ffffcfdd44aed348 x22: 0000000000000cc0 x21: 0000000000000000
+[  524.685123] x20: ffffcfdd463d67c0 x19: ffff583680001300 x18: 0000000000000000
+[  524.694602] x17: 0000000000000000 x16: 0000000000000000 x15: 0000000000000000
+[  524.704066] x14: 0000000000000000 x13: ffff58368aae4c00 x12: 0000000000000000
+[  524.713545] x11: 0000000000000000 x10: ffff58368d0d5200 x9 : ffffcfdd4417acac
+[  524.723030] x8 : ffff582e9794b0c0 x7 : 0000000000000000 x6 : 0000000000000000
+[  524.732516] x5 : ffff5836855e1200 x4 : 21d12fc3ac22adf5 x3 : 0000000000000080
+[  524.741969] x2 : d1f48b813133a4a1 x1 : 0000000000000cc0 x0 : a1a43331818bf451
+[  524.751431] Call trace:
+[  524.756180]  kmem_cache_alloc_trace+0x100/0x354
+[  524.763047]  drm_atomic_helper_plane_duplicate_state+0x38/0x80
+[  524.771220]  drm_atomic_get_plane_state+0x98/0x150
+[  524.778329]  page_flip_common+0x64/0x110
+[  524.784562]  drm_atomic_helper_page_flip+0x60/0x134
+[  524.791751]  drm_mode_page_flip_ioctl+0x4a0/0x500
+[  524.798799]  drm_ioctl_kernel+0xd4/0x124
+[  524.805030]  drm_ioctl+0x2b4/0x5f0
+[  524.810706]  __arm64_sys_ioctl+0xb0/0xfc
+[  524.816904]  invoke_syscall+0x68/0xe0
+[  524.822832]  el0_svc_common.constprop.0+0x54/0x184
+[  524.829898]  do_el0_svc+0x30/0xac
+[  524.835488]  el0_svc+0x28/0xb0
+[  524.840809]  el0t_64_sync_handler+0xa4/0x12c
+[  524.847353]  el0t_64_sync+0x1a4/0x1a8
+[  524.853287] Code: b9402a63 f9405e64 8b030002 dac00c42 (f8636814)
+[  524.861670] ---[ end trace 57c5f47838bcef17 ]---
+[  524.905732] Unable to handle kernel paging request at virtual address a1a43331818bf4d1
+[  524.916054] Mem abort info:
+[  524.921214]   ESR = 0x0000000096000004
+[  524.927314]   EC = 0x25: DABT (current EL), IL = 32 bits
+[  524.934990]   SET = 0, FnV = 0
+[  524.940396]   EA = 0, S1PTW = 0
+[  524.945870]   FSC = 0x04: level 0 translation fault
+[  524.953218] Data abort info:
+[  524.958459]   ISV = 0, ISS = 0x00000004
+[  524.964603]   CM = 0, WnR = 0
+[  524.969816] [a1a43331818bf4d1] address between user and kernel address ranges
+[  524.979210] Internal error: Oops: 0000000096000004 [#3] SMP
+[  524.987009] Modules linked in: zocl nf_conntrack_netlink xt_conntrack xt_MASQUERADE bridge xt_set ip_set nft_counter nft_chain_nat nf_nat nf_conntrack nf_defrag_ipv6 nf_defrag_ipv4 xt_addrtype nft_compat nf_tables nfnetlink binfmt_misc ftdi_sio cp210x usbserial ina260_adc tpm_tis_spi mali(C) uio_pdrv_genirq sch_fq_codel dm_multipath scsi_dh_rdac scsi_dh_emc scsi_dh_alua usb5744 dmaproxy(C) efi_pstore ip_tables x_tables autofs4 raid10 raid456 async_raid6_recov async_memcpy async_pq async_xor async_tx raid1 raid0 multipath linear da9121_regulator i2c_mux_pca954x crct10dif_ce rtc_zynqmp i2c_cadence spi_zynqmp_gqspi zynqmp_dpsub aes_neon_bs aes_neon_blk crypto_simd cryptd
+[  525.053651] CPU: 1 PID: 4187 Comm: runc Tainted: G      D  C        5.15.0-1080-xilinx-zynqmp #84-Ubuntu
+[  525.065650] Hardware name: ZynqMP KR260 revB (DT)
+[  525.072829] pstate: a0400005 (NzCv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[  525.082272] pc : kmem_cache_alloc_trace+0x100/0x354
+[  525.089658] lr : kmem_cache_alloc_trace+0xcc/0x354
+[  525.096924] sp : ffff80000a8b3960
+[  525.102705] x29: ffff80000a8b3980 x28: ffff5836873cd140 x27: ffffcfdd4690e000
+[  525.112340] x26: 000000000000e16e x25: ffffcfdd46c40000 x24: 0000000000000098
+[  525.121996] x23: ffffcfdd442a09c8 x22: 0000000000000dc0 x21: 0000000000000000
+[  525.131681] x20: ffffcfdd463d67c0 x19: ffff583680001300 x18: 0000000000000000
+[  525.141341] x17: 0000000000000000 x16: 0000000000000000 x15: ffffcfdd46c48000
+[  525.151009] x14: fefefefefefefeff x13: 0000ffffffffffff x12: 0000aaaae2f799d0
+[  525.160688] x11: 0000000000000030 x10: 0101010101010101 x9 : ffffcfdd4417acac
+[  525.170366] x8 : 7f7f7f7f7f7f7f7f x7 : feff647968725e63 x6 : 0000000000000000
+[  525.180039] x5 : 0000000000000000 x4 : 21d12fc3ac22adf5 x3 : 0000000000000080
+[  525.189674] x2 : d1f48b813133a4a1 x1 : 0000000000000dc0 x0 : a1a43331818bf451
+[  525.199222] Call trace:
+[  525.203946]  kmem_cache_alloc_trace+0x100/0x354
+[  525.210722]  kernfs_fop_open+0xe8/0x434
+[  525.216755]  do_dentry_open+0x144/0x460
+[  525.222767]  vfs_open+0x34/0x40
+[  525.228045]  do_open+0x188/0x46c
+[  525.233418]  path_openat+0x11c/0x290
+[  525.239138]  do_filp_open+0x8c/0x140
+[  525.244841]  do_sys_openat2+0xc4/0x184
+[  525.250700]  __arm64_sys_openat+0x6c/0xc0
+[  525.256811]  invoke_syscall+0x68/0xe0
+[  525.262583]  el0_svc_common.constprop.0+0x54/0x184
+[  525.269484]  do_el0_svc+0x30/0xac
+[  525.274909]  el0_svc+0x28/0xb0
+[  525.280075]  el0t_64_sync_handler+0xa4/0x12c
+[  525.286465]  el0t_64_sync+0x1a4/0x1a8
+[  525.292241] Code: b9402a63 f9405e64 8b030002 dac00c42 (f8636814)
+[  525.300432] ---[ end trace 57c5f47838bcef18 ]---
+[  525.310166] Unable to handle kernel paging request at virtual address a1a43331818bf4d1
+[  525.320446] Mem abort info:
+[  525.325527]   ESR = 0x0000000096000004
+[  525.331455]   EC = 0x25: DABT (current EL), IL = 32 bits
+[  525.338918]   SET = 0, FnV = 0
+[  525.344081]   EA = 0, S1PTW = 0
+[  525.349323]   FSC = 0x04: level 0 translation fault
+[  525.356311] Data abort info:
+[  525.361293]   ISV = 0, ISS = 0x00000004
+[  525.367240]   CM = 0, WnR = 0
+[  525.372426] [a1a43331818bf4d1] address between user and kernel address ranges
+[  525.381767] Internal error: Oops: 0000000096000004 [#4] SMP
+[  525.389515] Modules linked in: zocl nf_conntrack_netlink xt_conntrack xt_MASQUERADE bridge xt_set ip_set nft_counter nft_chain_nat nf_nat nf_conntrack nf_defrag_ipv6 nf_defrag_ipv4 xt_addrtype nft_compat nf_tables nfnetlink binfmt_misc ftdi_sio cp210x usbserial ina260_adc tpm_tis_spi mali(C) uio_pdrv_genirq sch_fq_codel dm_multipath scsi_dh_rdac scsi_dh_emc scsi_dh_alua usb5744 dmaproxy(C) efi_pstore ip_tables x_tables autofs4 raid10 raid456 async_raid6_recov async_memcpy async_pq async_xor async_tx raid1 raid0 multipath linear da9121_regulator i2c_mux_pca954x crct10dif_ce rtc_zynqmp i2c_cadence spi_zynqmp_gqspi zynqmp_dpsub aes_neon_bs aes_neon_blk crypto_simd cryptd
+[  525.456055] CPU: 1 PID: 400 Comm: usb-storage Tainted: G      D  C        5.15.0-1080-xilinx-zynqmp #84-Ubuntu
+[  525.468605] Hardware name: ZynqMP KR260 revB (DT)
+[  525.475802] pstate: a0400005 (NzCv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[  525.485262] pc : __kmalloc+0xe0/0x340
+[  525.491407] lr : __kmalloc+0xac/0x340
+[  525.497535] sp : ffff800008903b30
+[  525.503307] x29: ffff800008903b50 x28: 000000000000e16e x27: ffff58368eb3c2a8
+[  525.512934] x26: ffffcfdd46c40000 x25: ffffcfdd44c30494 x24: ffff583680001300
+[  525.522569] x23: 00000000000000b8 x22: 0000000000000c00 x21: ffffcfdd44c30494
+[  525.532214] x20: ffffcfdd463d67c0 x19: ffff583680001300 x18: 0000000000000000
+[  525.541892] x17: 0000000000000000 x16: 0000000000000000 x15: 0000000000000000
+[  525.551560] x14: 0000000000000000 x13: 0000000000000000 x12: ffffcfdd4582fc48
+[  525.561212] x11: 00000000000000c0 x10: 0000000000000bd0 x9 : ffffcfdd441758c8
+[  525.570847] x8 : ffff58368923d800 x7 : 0000000000000000 x6 : 000000000000003f
+[  525.580465] x5 : 0000000000000040 x4 : ffff5836ff7697c0 x3 : 21d12fc3ac22adf5
+[  525.590004] x2 : d1f48b813133a4a1 x1 : 0000000000000080 x0 : a1a43331818bf451
+[  525.599458] Call trace:
+[  525.604111]  __kmalloc+0xe0/0x340
+[  525.609587]  usb_alloc_urb+0x34/0x84
+[  525.615290]  usb_sg_init+0x104/0x2d0
+[  525.620985]  usb_stor_bulk_transfer_sglist+0x7c/0x180
+[  525.628154]  usb_stor_Bulk_transport+0x124/0x390
+[  525.634880]  usb_stor_invoke_transport+0x44/0x680
+[  525.641685]  usb_stor_transparent_scsi_command+0x18/0x24
+[  525.649099]  usb_stor_control_thread+0x2f8/0x380
+[  525.655808]  kthread+0x110/0x114
+[  525.661112]  ret_from_fork+0x10/0x20
+[  525.666768] Code: b9402a61 f9405e63 8b010002 dac00c42 (f8616814)
+[  525.674951] ---[ end trace 57c5f47838bcef19 ]---
+[  543.149928] Unable to handle kernel paging request at virtual address a1a43331818bf4d1
+[  543.160113] Mem abort info:
+[  543.165036]   ESR = 0x0000000096000004
+[  543.170881]   EC = 0x25: DABT (current EL), IL = 32 bits
+[  543.178285]   SET = 0, FnV = 0
+[  543.183406]   EA = 0, S1PTW = 0
+[  543.188613]   FSC = 0x04: level 0 translation fault
+[  543.195567] Data abort info:
+[  543.200514]   ISV = 0, ISS = 0x00000004
+[  543.206424]   CM = 0, WnR = 0
+[  543.211468] [a1a43331818bf4d1] address between user and kernel address ranges
+[  543.220723] Internal error: Oops: 0000000096000004 [#5] SMP
+[  543.228412] Modules linked in: zocl nf_conntrack_netlink xt_conntrack xt_MASQUERADE bridge xt_set ip_set nft_counter nft_chain_nat nf_nat nf_conntrack nf_defrag_ipv6 nf_defrag_ipv4 xt_addrtype nft_compat nf_tables nfnetlink binfmt_misc ftdi_sio cp210x usbserial ina260_adc tpm_tis_spi mali(C) uio_pdrv_genirq sch_fq_codel dm_multipath scsi_dh_rdac scsi_dh_emc scsi_dh_alua usb5744 dmaproxy(C) efi_pstore ip_tables x_tables autofs4 raid10 raid456 async_raid6_recov async_memcpy async_pq async_xor async_tx raid1 raid0 multipath linear da9121_regulator i2c_mux_pca954x crct10dif_ce rtc_zynqmp i2c_cadence spi_zynqmp_gqspi zynqmp_dpsub aes_neon_bs aes_neon_blk crypto_simd cryptd
+[  543.294876] CPU: 1 PID: 4308 Comm: docker Tainted: G      D  C        5.15.0-1080-xilinx-zynqmp #84-Ubuntu
+[  543.307017] Hardware name: ZynqMP KR260 revB (DT)
+[  543.314205] pstate: a0400005 (NzCv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[  543.323682] pc : kmem_cache_alloc_trace+0x100/0x354
+[  543.331086] lr : kmem_cache_alloc_trace+0xcc/0x354
+[  543.338395] sp : ffff80000a033bf0
+[  543.344202] x29: ffff80000a033c10 x28: ffff583688c86180 x27: ffffcfdd4690e000
+[  543.353863] x26: 000000000000e16e x25: ffffcfdd46c40000 x24: 00000000000000c8
+[  543.363515] x23: ffffcfdd44234248 x22: 0000000000000dc0 x21: 0000000000000000
+[  543.373150] x20: ffffcfdd463d67c0 x19: ffff583680001300 x18: 0000000000000000
+[  543.382785] x17: 0000000000000000 x16: 0000000000000000 x15: 0000000000000000
+[  543.392420] x14: 0000000000000000 x13: 0000000000000000 x12: 0000000000000000
+[  543.402037] x11: 0000000000000000 x10: 0000000000000000 x9 : ffffcfdd4417acac
+[  543.411655] x8 : 0000000000000000 x7 : 0000000000000000 x6 : 0000000000000000
+[  543.421272] x5 : 0000000000000000 x4 : 21d12fc3ac22adf5 x3 : 0000000000000080
+[  543.430881] x2 : d1f48b813133a4a1 x1 : 0000000000000dc0 x0 : a1a43331818bf451
+[  543.440508] Call trace:
+[  543.445431]  kmem_cache_alloc_trace+0x100/0x354
+[  543.452443]  do_epoll_create+0x68/0x1d0
+[  543.458736]  __arm64_sys_epoll_create1+0x1c/0x30
+[  543.465723]  invoke_syscall+0x68/0xe0
+[  543.471660]  el0_svc_common.constprop.0+0x54/0x184
+[  543.478639]  do_el0_svc+0x30/0xac
+[  543.484073]  el0_svc+0x28/0xb0
+[  543.489220]  el0t_64_sync_handler+0xa4/0x12c
+[  543.495574]  el0t_64_sync+0x1a4/0x1a8
+[  543.501299] Code: b9402a63 f9405e64 8b030002 dac00c42 (f8636814)
+[  543.509482] ---[ end trace 57c5f47838bcef1a ]---
+[  554.763946] Unable to handle kernel paging request at virtual address a1a43331818bf4d1
+[  554.774066] Mem abort info:
+[  554.778984]   ESR = 0x0000000096000004
+[  554.784845]   EC = 0x25: DABT (current EL), IL = 32 bits
+[  554.792274]   SET = 0, FnV = 0
+[  554.797430]   EA = 0, S1PTW = 0
+[  554.802673]   FSC = 0x04: level 0 translation fault
+[  554.809668] Data abort info:
+[  554.814651]   ISV = 0, ISS = 0x00000004
+[  554.820587]   CM = 0, WnR = 0
+[  554.825632] [a1a43331818bf4d1] address between user and kernel address ranges
+[  554.834869] Internal error: Oops: 0000000096000004 [#6] SMP
+[  554.842550] Modules linked in: zocl nf_conntrack_netlink xt_conntrack xt_MASQUERADE bridge xt_set ip_set nft_counter nft_chain_nat nf_nat nf_conntrack nf_defrag_ipv6 nf_defrag_ipv4 xt_addrtype nft_compat nf_tables nfnetlink binfmt_misc ftdi_sio cp210x usbserial ina260_adc tpm_tis_spi mali(C) uio_pdrv_genirq sch_fq_codel dm_multipath scsi_dh_rdac scsi_dh_emc scsi_dh_alua usb5744 dmaproxy(C) efi_pstore ip_tables x_tables autofs4 raid10 raid456 async_raid6_recov async_memcpy async_pq async_xor async_tx raid1 raid0 multipath linear da9121_regulator i2c_mux_pca954x crct10dif_ce rtc_zynqmp i2c_cadence spi_zynqmp_gqspi zynqmp_dpsub aes_neon_bs aes_neon_blk crypto_simd cryptd
+[  554.908989] CPU: 1 PID: 731 Comm: kworker/u8:4 Tainted: G      D  C        5.15.0-1080-xilinx-zynqmp #84-Ubuntu
+[  554.921563] Hardware name: ZynqMP KR260 revB (DT)
+[  554.928760] Workqueue:  0x0 (events_unbound)
+[  554.935521] pstate: 60400005 (nZCv daif +PAN -UAO -TCO -DIT -SSBS BTYPE=--)
+[  554.944999] pc : kmem_cache_alloc_node_trace+0x124/0x350
+[  554.952837] lr : kmem_cache_alloc_node_trace+0xd4/0x350
+[  554.960571] sp : ffff80000896bd00
+[  554.966378] x29: ffff80000896bd20 x28: ffffcfdd4690e000 x27: ffffcfdd43ec784c
+[  554.976030] x26: ffffcfdd46c40000 x25: 00000000000000a0 x24: ffffcfdd43ec784c
+[  554.985665] x23: 00000000ffffffff x22: 0000000000000dc0 x21: 0000000000000000
+[  554.995283] x20: ffffcfdd463d67c0 x19: ffff583680001300 x18: 0000000000000000
+[  555.004909] x17: 0000000000000000 x16: 0000000000000000 x15: 0000000000000000
+[  555.014535] x14: 0000000000000000 x13: 0000000000000038 x12: ffffcfdd4582fc48
+[  555.024153] x11: 00000000000000c0 x10: 0000000000000bd0 x9 : ffffcfdd44179820
+[  555.033770] x8 : ffff58368ba80c30 x7 : 0000000000000000 x6 : 0000000000000003
+[  555.043396] x5 : 0000000000000000 x4 : 21d12fc3ac22adf5 x3 : 0000000000000080
+[  555.053023] x2 : d1f48b813133a4a1 x1 : 000000000000e16e x0 : a1a43331818bf451
+[  555.062659] Call trace:
+[  555.067598]  kmem_cache_alloc_node_trace+0x124/0x350
+[  555.075062]  alloc_worker+0x2c/0x64
+[  555.081025]  create_worker+0x60/0x240
+[  555.087066]  worker_thread+0x3e8/0x5a0
+[  555.093099]  kthread+0x110/0x114
+[  555.098507]  ret_from_fork+0x10/0x20
+[  555.104204] Code: f9405e64 8b030002 dac00c42 f90007e1 (f8636814)
+[  555.112415] ---[ end trace 57c5f47838bcef1b ]---

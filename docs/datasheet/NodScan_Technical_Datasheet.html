@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NodScan Technical Datasheet</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; color: #111; background: #fff; font-family: 'Inter', 'DejaVu Sans', Arial, sans-serif; font-size: 9.3pt; line-height: 1.45; }
+h1 { font-size: 20pt; margin: 0 0 1mm; font-weight: 700; }
+.subtitle { font-size: 11pt; margin: 0 0 6mm; }
+h2 { font-size: 12.5pt; font-weight: 700; margin: 7mm 0 2.5mm; padding-bottom: 1mm; border-bottom: .8pt solid #111; break-after: avoid; }
+h3 { font-size: 10pt; font-weight: 700; margin: 4.5mm 0 1.5mm; break-after: avoid; }
+p { margin: 0 0 2mm; }
+ul, ol { margin: 0 0 2mm; padding-left: 5.5mm; }
+li { margin-bottom: .7mm; }
+table { border-collapse: collapse; width: 100%; margin: 1mm 0 3mm; font-size: 8.5pt; break-inside: auto; }
+tr { break-inside: avoid; }
+th { text-align: left; font-weight: 700; border-top: .8pt solid #111; border-bottom: .6pt solid #111; padding: 1mm 2mm 1mm 0; }
+td { border-bottom: .4pt solid #bbb; padding: .9mm 2mm .9mm 0; vertical-align: top; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+code, .mono { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.9pt; }
+pre { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.7pt; line-height: 1.45; margin: 1mm 0 3mm; padding: 2mm 3mm;
+  border: .5pt solid #999; white-space: pre-wrap; break-inside: avoid; }
+.note { font-size: 8.2pt; border-left: 1.6pt solid #111; padding: .5mm 0 .5mm 3mm; margin: 1mm 0 3mm; }
+.warn { font-size: 8.4pt; border: .8pt solid #111; padding: 2mm 3mm; margin: 1.5mm 0 3mm; break-inside: avoid; }
+.toc td { border: none; padding: .4mm 2mm .4mm 0; }
+.cover-table td:first-child { width: 42%; }
+.diagram { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; line-height: 1.35; white-space: pre; border: .5pt solid #999; padding: 2.5mm 3mm; margin: 1mm 0 3mm; break-inside: avoid; }
+.pb { break-before: page; }
+</style>
+</head>
+<body>
+
+<h1>NodScan</h1>
+<p class="subtitle">3D person detection with a tilting 2D LiDAR on the AMD Kria KR260<br>Technical datasheet and operating manual · Rev 1.0 · 21 October 2026</p>
+
+<table class="cover-table">
+  <tr><th>Item</th><th>Value</th></tr>
+  <tr><td>Board</td><td>AMD Kria KR260 (K26 SOM, Zynq UltraScale+ MPSoC)</td></tr>
+  <tr><td>Sensor</td><td>YDLIDAR X2 (2D) on a Dynamixel XM430 tilt servo</td></tr>
+  <tr><td>PL design (Kria app)</td><td><code>lidar-b1024</code>: DPUCZDX8G B1024 + <code>lidar_filter</code> HLS IP</td></tr>
+  <tr><td>Classifier</td><td>PersonNet model 4 (<code>person_cnn_ft4</code>), int8 on the DPU</td></tr>
+  <tr><td>Main program</td><td><code>~/lidar/lidar_scan3d</code> (C++), AI server <code>~/lidar/ai/person_server_native</code></td></tr>
+  <tr><td>Board login</td><td>user <code>ubuntu</code>; Ethernet 192.168.100.76 (SSH) or USB serial console 115200 baud</td></tr>
+  <tr><td>Start after every boot</td><td><code>sudo ~/lidar/start_pl.sh</code>, then the scan command (section 4)</td></tr>
+</table>
+
+<h3>Contents</h3>
+<table class="toc">
+  <tr><td>1</td><td>Overview and specifications</td></tr>
+  <tr><td>2</td><td>Hardware and connections</td></tr>
+  <tr><td>3</td><td>Software and files on the board</td></tr>
+  <tr><td>4</td><td>Getting started: run the system</td></tr>
+  <tr><td>5</td><td>Operation: options, keys, display, terminal</td></tr>
+  <tr><td>6</td><td>Mounting and calibration</td></tr>
+  <tr><td>7</td><td>Processing pipeline and algorithms</td></tr>
+  <tr><td>8</td><td>PL design lidar-b1024</td></tr>
+  <tr><td>9</td><td>Person detection (AI)</td></tr>
+  <tr><td>10</td><td>Building the software</td></tr>
+  <tr><td>11</td><td>Performance and test results</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 class="pb">1 Overview and specifications</h2>
+<p>A YDLIDAR X2 measures one horizontal 2D slice per turn. A Dynamixel servo tilts ("nods") the LiDAR up and down, so
+the slices together form a 3D map. Every turn is filtered and converted to 3D points in the programmable logic (PL)
+by the <code>lidar_filter</code> HLS IP. The Arm cores (PS) keep a rolling 3D map, find the ground and the objects,
+and once per sweep send a small picture of every object to the DPU, which runs the PersonNet CNN. The result is shown
+on a DisplayPort monitor and printed in the terminal.</p>
+
+<figure style="margin:1mm 0 3mm; break-inside: avoid">
+<svg viewBox="0 0 720 430" width="100%" role="img" aria-label="Block diagram of the NodScan system: external devices, the processing system with Arm cores, software and DDR, and the programmable logic with the lidar_filter IP and the DPU">
+<style>
+ .r{fill:#fff;stroke:#111;stroke-width:1.2}
+ .g{fill:#f2f2f2;stroke:#111;stroke-width:1.2}
+ .d{fill:none;stroke:#111;stroke-width:1;stroke-dasharray:5 3}
+ .l{stroke:#111;stroke-width:1.2;fill:none}
+ .t{font-family:Inter,Arial;font-size:10.5px;fill:#111}
+ .b{font-family:Inter,Arial;font-size:11px;font-weight:700;fill:#111}
+ .s{font-family:Inter,Arial;font-size:9px;fill:#333}
+ .h{font-family:Inter,Arial;font-size:12px;font-weight:700;fill:#111}
+</style>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs>
+
+<!-- external devices -->
+<rect class="r" x="4" y="40" width="96" height="44"/><text class="b" x="12" y="58">YDLIDAR X2</text><text class="s" x="12" y="73">2D, 10.5 turns/s</text>
+<rect class="r" x="4" y="100" width="96" height="58"/><text class="b" x="12" y="118">Dynamixel</text><text class="b" x="12" y="131">XM430</text><text class="s" x="12" y="146">tilt servo, 12 V</text>
+<rect class="r" x="4" y="174" width="96" height="44"/><text class="b" x="12" y="192">U2D2</text><text class="s" x="12" y="207">USB ↔ TTL</text>
+<rect class="r" x="4" y="300" width="96" height="44"/><text class="b" x="12" y="318">Monitor</text><text class="s" x="12" y="333">DisplayPort</text>
+<rect class="r" x="4" y="360" width="96" height="44"/><text class="b" x="12" y="378">PC (optional)</text><text class="s" x="12" y="393">Ethernet / UART</text>
+<line class="l" x1="52" y1="158" x2="52" y2="174" marker-start="url(#ar)" marker-end="url(#ar)"/>
+
+<!-- PS region -->
+<rect class="d" x="118" y="14" width="352" height="406"/>
+<text class="h" x="126" y="30">PS · Zynq UltraScale+ (K26)</text>
+<rect class="g" x="128" y="40" width="70" height="118"/><text class="b" x="136" y="58">USB</text><text class="s" x="136" y="72">host</text>
+<rect class="g" x="128" y="300" width="70" height="44"/><text class="b" x="136" y="318">DP</text><text class="s" x="136" y="333">controller</text>
+<rect class="g" x="128" y="360" width="70" height="44"/><text class="b" x="136" y="378">GEM</text><text class="s" x="136" y="393">Ethernet</text>
+<line class="l" x1="100" y1="62" x2="128" y2="62" marker-end="url(#ar)"/>
+<line class="l" x1="100" y1="196" x2="112" y2="196"/><line class="l" x1="112" y1="196" x2="112" y2="130"/><line class="l" x1="112" y1="130" x2="128" y2="130" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<line class="l" x1="128" y1="322" x2="100" y2="322" marker-end="url(#ar)"/>
+<line class="l" x1="100" y1="382" x2="128" y2="382" marker-start="url(#ar)" marker-end="url(#ar)"/>
+
+<!-- Arm cluster -->
+<rect class="r" x="212" y="40" width="248" height="242"/>
+<text class="b" x="220" y="56">4 × Cortex-A53 · Ubuntu 22.04</text>
+<rect class="g" x="222" y="64" width="228" height="98"/>
+<text class="b" x="230" y="80">lidar_scan3d</text>
+<text class="s" x="230" y="95">main: LiDAR turns, servo, PL filter call (XRT)</text>
+<text class="s" x="230" y="108">worker: outliers, ground, background,</text>
+<text class="s" x="230" y="120">clustering, size rules, tracking, mesh</text>
+<text class="s" x="230" y="133">front view 2×48×32 once per sweep</text>
+<text class="s" x="230" y="146">decision p &gt; 0.75, screen (OpenCV, DRM)</text>
+<rect class="r" x="296" y="168" width="80" height="16"/><text class="s" x="303" y="180">person.sock</text>
+<line class="l" x1="336" y1="162" x2="336" y2="168"/><line class="l" x1="336" y1="184" x2="336" y2="190"/>
+<rect class="g" x="222" y="190" width="228" height="38"/>
+<text class="b" x="230" y="206">person_server_native</text>
+<text class="s" x="230" y="220">VART 2.5 + XIR, PersonNet model 4</text>
+<rect class="g" x="222" y="234" width="228" height="44"/>
+<text class="b" x="230" y="250">Linux drivers</text>
+<text class="s" x="230" y="262">cp210x · ftdi_sio · DRM</text><text class="s" x="230" y="273">zocl (XRT 2.13) · fpga_manager</text>
+<line class="l" x1="198" y1="100" x2="212" y2="100" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<line class="l" x1="198" y1="322" x2="206" y2="322"/><line class="l" x1="206" y1="322" x2="206" y2="254"/><line class="l" x1="206" y1="254" x2="222" y2="254"/>
+
+<!-- DDR -->
+<rect class="r" x="212" y="292" width="248" height="118"/>
+<text class="b" x="220" y="308">DDR4 (shared by PS and PL)</text>
+<text class="s" x="220" y="324">filter: turn in, prm[64] · points out, count, grid</text>
+<text class="s" x="220" y="338">DPU: instructions, weights, tensors</text>
+<text class="s" x="220" y="352">CMA buffers allocated by zocl</text>
+<text class="s" x="220" y="366">map, mesh, frame buffer (DisplayPort)</text>
+
+<!-- PL region -->
+<rect class="d" x="496" y="14" width="220" height="406"/>
+<text class="h" x="504" y="30">PL · lidar-b1024</text>
+<rect class="g" x="506" y="40" width="200" height="40"/><text class="b" x="514" y="56">clk_wiz + 3 resets</text><text class="s" x="514" y="70">100 → 300 / 600 MHz</text>
+<rect class="g" x="506" y="88" width="200" height="40"/><text class="b" x="514" y="104">axi_intc · 0x8000_0000</text><text class="s" x="514" y="118">DPU + filter irq → GIC SPI 89</text>
+<rect class="r" x="506" y="138" width="200" height="82"/><text class="b" x="514" y="154">lidar_filter · 0xA001_0000</text>
+<text class="s" x="514" y="168">HLS, 300 MHz, 0.51 ms / turn</text><text class="s" x="514" y="181">range gate, edge, thin, median,</text>
+<text class="s" x="514" y="194">window, angle → x y z, grid filters</text><text class="s" x="514" y="207">gmem0 → HP0 · gmem1 → HP2</text>
+<rect class="r" x="506" y="230" width="200" height="82"/><text class="b" x="514" y="246">DPUCZDX8G B1024</text>
+<text class="s" x="514" y="260">0xA000_0000 · 300 / 600 MHz, int8</text><text class="s" x="514" y="273">PersonNet 0.174 ms / object</text>
+<text class="s" x="514" y="286">GP0 → HPC1 · HP0 → HP1 · HP2 → HP3</text><text class="s" x="514" y="299">fingerprint set by env override</text>
+<text class="s" x="506" y="334">LUT 47 % · FF 31 % · BRAM 75 % · DSP 22 %</text>
+<text class="s" x="506" y="348">0 PL pins · timing met (WNS +0.003 ns)</text>
+
+<!-- PS-PL links -->
+<line class="l" x1="460" y1="70" x2="506" y2="70" marker-end="url(#ar)"/><text class="s" x="463" y="65">clk/rst</text>
+<line class="l" x1="460" y1="108" x2="506" y2="108" marker-start="url(#ar)" marker-end="url(#ar)"/><text class="s" x="463" y="103">irq</text>
+<line class="l" x1="460" y1="150" x2="506" y2="150" marker-end="url(#ar)"/><text class="s" x="463" y="145">HPM0</text>
+<line class="l" x1="460" y1="244" x2="506" y2="244" marker-end="url(#ar)"/>
+<line class="l" x1="460" y1="372" x2="478" y2="372"/><line class="l" x1="478" y1="372" x2="478" y2="206"/><line class="l" x1="478" y1="206" x2="506" y2="206" marker-end="url(#ar)"/>
+<line class="l" x1="478" y1="292" x2="506" y2="292" marker-end="url(#ar)"/><circle cx="478" cy="292" r="2" fill="#111"/><circle cx="478" cy="372" r="0" fill="#111"/>
+<text class="s" x="466" y="388">HP / HPC</text><text class="s" x="466" y="399">128-bit data</text>
+</svg>
+<figcaption style="font-size:8pt;margin-top:1mm">Figure 1. System block diagram. Control: the CPU writes the IP registers through HPM0_FPD; the IPs report
+"done" through axi_intc. Data: the lidar_filter IP and the DPU read and write the shared DDR directly through the HP/HPC ports.</figcaption>
+</figure>
+
+
+<table>
+  <tr><th>Parameter</th><th class="n">Value</th><th>Note</th></tr>
+  <tr><td>LiDAR rate</td><td class="n">10.5 turns/s</td><td>~250 samples per turn (good turns: 220–290)</td></tr>
+  <tr><td>Range used</td><td class="n">0.25 – 8 m</td><td>objects evaluated up to 5 m (mode=top)</td></tr>
+  <tr><td>Azimuth window</td><td class="n">≈ 140°</td><td>fov setting of the flat mount; measured −72° … +69°</td></tr>
+  <tr><td>Tilt range (recommended)</td><td class="n">−30° … +45°</td><td>at 0.8 m mounting height</td></tr>
+  <tr><td>Tilt step</td><td class="n">0.9° per turn</td><td>continuous servo motion</td></tr>
+  <tr><td>Sweep time</td><td class="n">≈ 7 s</td><td>one full tilt sweep (−30 … +35°: ~6.5–7 s)</td></tr>
+  <tr><td>PL filter time</td><td class="n">0.51 ms / turn</td><td>including the XRT call</td></tr>
+  <tr><td>Map update (CPU)</td><td class="n">80 – 200 ms</td><td>ground, objects, mesh, drawing</td></tr>
+  <tr><td>DPU inference</td><td class="n">0.174 ms / object</td><td>PersonNet int8 on B1024</td></tr>
+  <tr><td>Decision rate</td><td class="n">1 per sweep</td><td>threshold p &gt; 0.75, 1 vote of the last 1 sweep</td></tr>
+  <tr><td>Accuracy, held-out set</td><td class="n">48/52, 2/182</td><td>people found, false alarms (int8, section 11)</td></tr>
+  <tr><td>Display</td><td class="n">640 × 480</td><td>DRM on DisplayPort (desktop disabled)</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>2 Hardware and connections</h2>
+<table>
+  <tr><th>Part</th><th>Connection</th><th>Linux device</th></tr>
+  <tr><td>AMD Kria KR260</td><td>12 V board supply</td><td>–</td></tr>
+  <tr><td>YDLIDAR X2</td><td>USB (CP2102 adapter), powered by USB</td><td><code>/dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0</code> (115200 baud)</td></tr>
+  <tr><td>Dynamixel XM430 servo</td><td>U2D2 (FTDI) on USB; <b>separate 12 V supply</b> for the servo</td><td>first FTDI device in <code>/dev/serial/by-id/</code>; ID 0, 57600 baud, protocol 2.0</td></tr>
+  <tr><td>Monitor</td><td>DisplayPort</td><td>DRM, 640 × 480</td></tr>
+  <tr><td>PC (optional)</td><td>Ethernet (SSH/scp) or the KR260 USB-UART (serial console)</td><td>192.168.100.76</td></tr>
+</table>
+<ul>
+  <li>The LiDAR lies flat on the servo arm ("flat mount"); the servo tilts the scan plane. The program uses fixed
+  <code>by-id</code> names, so the order in which the USB adapters are plugged in does not matter.</li>
+  <li>If the servo does not answer ("no answer from ID 0 … is the 12 V supply on?"), check the servo supply first.</li>
+  <li>The PL uses no pins (no PMOD or camera connections).</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2>3 Software and files on the board</h2>
+<h3>3.1 Versions</h3>
+<table>
+  <tr><th>Component</th><th>Version</th></tr>
+  <tr><td>OS</td><td>Ubuntu 22.04, kernel 5.15.0-1080-xilinx-zynqmp (kernel packages on hold: <code>apt-mark hold</code>)</td></tr>
+  <tr><td>XRT / zocl</td><td>2.13.479</td></tr>
+  <tr><td>Vitis AI runtime</td><td>vitis-ai-runtime / vitis-ai-library 2.5 (native, from ppa:xilinx-apps)</td></tr>
+  <tr><td>PL build tools</td><td>Vitis 2025.2, Vitis HLS; DPUCZDX8G IP v4.1 (Vitis AI 3.0 TRD)</td></tr>
+  <tr><td>Model tools</td><td>PyTorch (Colab) → Vitis AI 2.5 docker (quantizer + vai_c_xir) on a PC</td></tr>
+  <tr><td>Libraries</td><td>YDLIDAR SDK, DynamixelSDK (dxl_sbc_cpp), OpenCV 4, XRT native API</td></tr>
+</table>
+<h3>3.2 Files</h3>
+<table>
+  <tr><th>Path</th><th>Content</th></tr>
+  <tr><td><code>~/lidar/lidar_scan3d</code>, <code>lidar_scan3d.cpp</code></td><td>main program and its source</td></tr>
+  <tr><td><code>~/lidar/lidar_pl.hpp</code>, <code>lidar_filter.h</code></td><td>host side of the PL filter (XRT), shared IP interface</td></tr>
+  <tr><td><code>~/lidar/person_frontview.hpp</code>, <code>person_protocol.hpp</code></td><td>front-view picture (same as training), socket protocol</td></tr>
+  <tr><td><code>~/lidar/servo_dynamixel.cpp</code>, <code>servo.hpp</code>, <code>servo_stub.cpp</code></td><td>servo driver, interface, simulated servo</td></tr>
+  <tr><td><code>~/lidar/start_pl.sh</code></td><td>bring-up script after boot (section 4)</td></tr>
+  <tr><td><code>~/lidar/ai/person_server_native</code></td><td>AI server: PersonNet on the DPU (VART)</td></tr>
+  <tr><td><code>~/lidar/ai/person_b1024/person_cnn.xmodel</code></td><td>model 4 compiled for B1024 (md5 d09c2464e6a46369fd9a94fa1657d4f1)</td></tr>
+  <tr><td><code>person_cnn_ft3_b1024.xmodel</code></td><td>model 3 (previous), kept as a backup</td></tr>
+  <tr><td><code>~/lidar/ai/dpu.log</code>, <code>~/lidar/ai/person.sock</code></td><td>AI server log, socket (created by the server)</td></tr>
+  <tr><td><code>~/lidar/ai/person_server_cpu.py</code>, <code>person_ft3.npz</code></td><td>fallback AI server on the CPU (numpy, model 3 float weights)</td></tr>
+  <tr><td><code>/lib/firmware/xilinx/lidar-b1024/</code></td><td><code>.bit.bin</code>, <code>.dtbo</code>, <code>.xclbin</code>, <code>shell.json</code> of the PL design</td></tr>
+  <tr><td><code>/etc/vart.conf</code> (<code>vart.conf.b4096</code>)</td><td>points VART to the lidar-b1024 xclbin (backup: the old B4096 app)</td></tr>
+  <tr><td><code>~/lidar/kayit/…</code>, <code>~/lidar/t/…</code></td><td>training recordings, test dumps</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 class="pb">4 Getting started: run the system</h2>
+<ol>
+  <li>Connect LiDAR, U2D2 and monitor; switch on the 12 V servo supply; power on the board. Wait 1–2 minutes.</li>
+  <li>Log in (SSH: <code>ssh ubuntu@192.168.100.76</code>, or the serial console at 115200 baud). On the serial
+  console first run <code>sudo dmesg -n 1</code> so kernel messages do not mix with the output.</li>
+  <li>Bring up the PL design and the AI server:
+<pre>sudo ~/lidar/start_pl.sh</pre>
+  It prints five steps and ends with <code>READY</code>:
+  <ol>
+    <li>stops every AI server (person_server_native, person_server_cpu.py, the old Docker container);</li>
+    <li><code>xmutil unloadapp</code> + <code>xmutil loadapp lidar-b1024</code>, checks <code>xmutil listapps</code>;</li>
+    <li>writes <code>/etc/vart.conf</code> for lidar-b1024;</li>
+    <li>starts <code>person_server_native</code> with the B1024 model and the fingerprint override, waits for
+    "person_server ready" in <code>~/lidar/ai/dpu.log</code>;</li>
+    <li><code>xmutil desktop_disable</code> (frees the monitor for DRM).</li>
+  </ol></li>
+  <li>Start the scanner (live only, nothing saved):
+<pre>cd ~/lidar
+sudo ./lidar_scan3d drm mode=top h=0.8 nod=-30:45 tdir=1 level=6 mirror=1 pl=1</pre></li>
+  <li>Check on the monitor: panel rows "filters: PL, … ms" and "AI: DPU, …". In the terminal: one line per sweep;
+  "HUMAN DETECTED: object N at D m, B deg, p P" when a person appears.</li>
+  <li>Stop with <code>q</code> (at any time; the servo goes home). Switch off with <code>sudo poweroff</code>.</li>
+</ol>
+<div class="warn"><b>Never</b> run <code>xmutil unloadapp</code> or <code>loadapp</code> while an AI server is running.
+Unloading the DPU under a running server corrupts the zocl driver and the board freezes a few minutes later. Always use
+<code>start_pl.sh</code>, which stops the servers first.</div>
+<p>To save the map: give a file name, e.g. <code>sudo ./lidar_scan3d t/room.ply drm …</code> (saved at the end and with key s).</p>
+
+<!-- ============================================================ -->
+<h2>5 Operation</h2>
+<h3>5.1 Command-line options</h3>
+<p>Syntax: <code>sudo ./lidar_scan3d [file.ply] drm|window [options]</code>. Without a <code>.ply</code> name nothing is written.</p>
+<table>
+  <tr><th>Option</th><th>Default</th><th>Effect</th></tr>
+  <tr><td class="mono">drm / window</td><td>–</td><td>live view on the monitor (DRM) / in a desktop window (<code>sudo -E</code>)</td></tr>
+  <tr><td class="mono">mode=top</td><td>–</td><td>flat mount, person detection mode (always used)</td></tr>
+  <tr><td class="mono">h=M</td><td>2.2</td><td>LiDAR height above the floor (m); only used to compute the tilt range when <code>nod=</code> is not given</td></tr>
+  <tr><td class="mono">nod=LO:HI</td><td>auto</td><td>tilt range in degrees (0 = level, + = up); overrides h/near/far</td></tr>
+  <tr><td class="mono">near= far=</td><td>1 / 4</td><td>distances (m) at which people should be seen whole (auto tilt range)</td></tr>
+  <tr><td class="mono">fov=DEG</td><td>180</td><td>azimuth window width</td></tr>
+  <tr><td class="mono">fwd= level= tdir= mirror=</td><td>180 / 0 / 1 / 0</td><td>calibration (section 6)</td></tr>
+  <tr><td class="mono">step=DEG</td><td>0.9</td><td>tilt step per LiDAR turn (bigger = faster, sparser)</td></tr>
+  <tr><td class="mono">pl=0|1</td><td>1</td><td>per-turn filters in the PL (1) or on the CPU (0)</td></tr>
+  <tr><td class="mono">line=3|5|0</td><td>3</td><td>median along the turn</td></tr>
+  <tr><td class="mono">cross=1 tavg=1</td><td>0 / 0</td><td>cross-line median / time average over up to 4 sweeps</td></tr>
+  <tr><td class="mono">thin=0|1 size=0|1</td><td>1 / 1</td><td>keep thin objects (legs) / person-or-chair size filter</td></tr>
+  <tr><td class="mono">bg=N</td><td>0</td><td>learn the empty room during the first N sweeps</td></tr>
+  <tr><td class="mono">ground=0</td><td>on</td><td>switch the ground detection off</td></tr>
+  <tr><td class="mono">record=human|other</td><td>–</td><td>record labelled objects to <code>&lt;name&gt;.rec.txt</code> for training</td></tr>
+  <tr><td class="mono">dump=1</td><td>0</td><td>save every sweep's map (<code>name_sNN.ply</code>) and an object log (<code>name.log.txt</code>)</td></tr>
+  <tr><td class="mono">ai=0 | ai=PATH</td><td>on</td><td>no person detection / other socket path</td></tr>
+  <tr><td class="mono">lat=MS hold=0 verbose=1</td><td>–</td><td>servo timing offset / release servo at the end / one terminal line per turn</td></tr>
+</table>
+<h3>5.2 Keys (typed in the terminal that started the program)</h3>
+<table>
+  <tr><th>Key</th><th>Function</th></tr>
+  <tr><td class="mono">q</td><td>quit (servo goes home; map saved if a .ply name was given)</td></tr>
+  <tr><td class="mono">s</td><td>stop / start scanning (stopping saves the map)</td></tr>
+  <tr><td class="mono">p</td><td>filters PL ↔ CPU</td></tr>
+  <tr><td class="mono">1 2 3 4 5</td><td>line median (3/5/off) · cross median · time average · thin rule · size filter</td></tr>
+  <tr><td class="mono">b</td><td>learn the empty room again (keep the area empty for 2 sweeps)</td></tr>
+  <tr><td class="mono">m · c</td><td>mesh / dots · colour mode (objects / distance / height)</td></tr>
+  <tr><td class="mono">a d i k + - t f space</td><td>view: rotate, tilt, zoom, top view, front view, spin</td></tr>
+  <tr><td class="mono">z x · [ ] (, .)</td><td>tilt step smaller / larger · servo timing offset ±5 ms</td></tr>
+  <tr><td class="mono">v</td><td>terminal line per LiDAR turn on / off</td></tr>
+</table>
+<h3>5.3 Display</h3>
+<table>
+  <tr><th>Element</th><th>Content</th></tr>
+  <tr><td>3D view</td><td>live map; confirmed people in colour, everything else dim; white = the slice just measured; amber cross = LiDAR</td></tr>
+  <tr><td>Small map, top left</td><td>scanner at the top, 1 m range arcs, window edges, numbered red dots for people</td></tr>
+  <tr><td>Panel, top right</td><td>HUMAN DETECTED / NO HUMAN; up to 3 people nearest first (number, distance, bearing, p); tilt and direction; sweep number and last sweep time; LiDAR rate; "filters: PL, x ms" or "filters: CPU"; model; AI status</td></tr>
+  <tr><td>Bottom line</td><td>only in record mode: what is being saved</td></tr>
+</table>
+<h3>5.4 Terminal messages</h3>
+<table>
+  <tr><th>Message</th><th>Meaning</th></tr>
+  <tr><td class="mono">PL filter: lidar_filter IP ready</td><td>the PL filter is used</td></tr>
+  <tr><td class="mono">PL filter: lidar-b1024 is not the loaded design … CPU filters</td><td>run start_pl.sh first (scanning still works)</td></tr>
+  <tr><td class="mono">[ai] connected to person_server</td><td>AI link up</td></tr>
+  <tr><td class="mono">[ai] lost person_server … trying again every 2 s</td><td>AI server stopped or did not answer within 1 s</td></tr>
+  <tr><td class="mono">HUMAN DETECTED: object N at D m, B deg, p P</td><td>a person was confirmed at the end of a sweep</td></tr>
+  <tr><td class="mono">no human any more</td><td>no person in the last sweep</td></tr>
+  <tr><td class="mono">sweep done in T s, … turns missed …</td><td>one line per sweep with timing</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 class="pb">6 Mounting and calibration</h2>
+<h3>6.1 Mounting height and tilt range</h3>
+<table>
+  <tr><th>LiDAR height</th><th>Command part</th><th>Note</th></tr>
+  <tr><td><b>0.8 m (recommended, model 4 trained here)</b></td><td class="mono">h=0.8 nod=-30:45</td><td>head of a 1.8 m person complete from ~1 m; with nod=-30:35 only from ~1.4 m</td></tr>
+  <tr><td>0.5 m</td><td class="mono">h=0.5 nod=-10:28 … -15:35</td><td>check head and floor live</td></tr>
+  <tr><td>floor (~5–10 cm)</td><td class="mono">h=0.1 nod=-15:50</td><td>not trained for this height: check accuracy first</td></tr>
+  <tr><td>1.6 m shelf</td><td class="mono">h=1.6 nod=-52:11</td><td>older setup (model 3 era)</td></tr>
+</table>
+<p>Rule of thumb: the upper limit must reach the head at the shortest working distance d:
+upper ≥ atan((1.8 m − height) / d). The lower limit must show the floor (needed for the ground detection).
+A wider range makes the sweep longer (about 0.9° per turn, 10.5 turns/s).</p>
+<h3>6.2 Calibration options</h3>
+<table>
+  <tr><th>Option</th><th>Current</th><th>How to find it</th></tr>
+  <tr><td class="mono">tdir=±1</td><td>1</td><td>if the floor comes out above the scanner or "ground not found": use the other sign</td></tr>
+  <tr><td class="mono">level=DEG</td><td>6</td><td>servo angle at which the scan plane is level; the terminal shows the floor tilt: add it to level until ~0</td></tr>
+  <tr><td class="mono">mirror=0|1</td><td>1</td><td>stand on the left of the scanner: if you appear on the right, set mirror=1</td></tr>
+  <tr><td class="mono">fwd=DEG</td><td>180</td><td>LiDAR angle straight ahead; put a box ~1 m ahead, read the "nearest echo" angle at start-up</td></tr>
+  <tr><td class="mono">lat=MS</td><td>0</td><td>if the floor or a wall appears twice (up and down sweep), change with [ ] until one layer</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>7 Processing pipeline and algorithms</h2>
+<h3>7.1 Per LiDAR turn (main thread; PL or CPU)</h3>
+<ol>
+  <li><b>Read and sort:</b> one turn (220–290 samples, otherwise dropped), sorted by angle; each sample gets its servo
+  angle from the time it was measured (continuous motion).</li>
+  <li><b>Range gate:</b> 0.25 m ≤ range ≤ 8 m.</li>
+  <li><b>Edge filter:</b> removes mixed pixels (a sample between two surfaces: neighbours ≥ 0.30 m apart, the sample at
+  least 0.05 m from both) and spikes (both neighbours agree within 8 %, the sample is ≥ max(0.05 m, 10 %) off);
+  neighbours more than 4° apart are not compared.</li>
+  <li><b>Thin rule</b> (default on): a single sample clearly in front of both neighbours is kept (legs at 3–4 m).</li>
+  <li><b>Line median</b> (default 3): median of 3 (or 5) neighbours along the turn; neighbours more than 0.15 m different
+  in range are another surface and not used. A filter only moves a point along its own ray.</li>
+  <li><b>Window cut:</b> only the azimuth window ahead (fov).</li>
+  <li><b>Geometry:</b> angle, range, servo angle → x (ahead), y (left), z (up), with tilt direction, level offset, arm
+  offsets and mirror.</li>
+  <li><b>Grid filters</b> (off by default): time average over up to 4 sweeps (reset if a point changes by more than 0.10 m)
+  and cross-line median with the neighbouring tilt lines; in the PL both work on a tilt × azimuth grid in DDR.</li>
+</ol>
+<p>The filtered points of a turn form one <b>slice</b> of the map. The slice of the same tilt angle in the next sweep
+replaces it (rolling map).</p>
+<h3>7.2 Per map update (worker thread, CPU, 80–200 ms)</h3>
+<table>
+  <tr><th>Step</th><th>Method</th><th>Main parameters</th></tr>
+  <tr><td>3D outlier filter</td><td>spatial hash grid; a point needs ≥ 2 neighbours within ~2° of arc</td><td>radius 5–15 cm</td></tr>
+  <tr><td>Ground</td><td>lowest dense 2 cm height band (≥ 40 points) as seed, then least-squares plane fit</td><td>tilt ≤ 15°, tolerance max(3 cm, 1.5 % of distance)</td></tr>
+  <tr><td>Background (optional)</td><td>empty room learnt on an 8 cm grid (key b / bg=N)</td><td>nothing within 0.15 m above the floor</td></tr>
+  <tr><td>Clustering</td><td>flood fill (connected components) on a hash grid, ground points excluded</td><td>link 3 % of distance, ≥ 4 cm; vertical ×1.5; ≥ 25 points</td></tr>
+  <tr><td>Background rules</td><td>centre further than 5 m, or wider than 1.5 m below 1.2 m height</td><td>TOP_OBJ_MAX_M, TOP_OBJ_MAX_EXT</td></tr>
+  <tr><td>Head merge</td><td>a small piece just above a body is joined to it</td><td>≤ 80 pts, ≤ 0.35 m tall, ≤ 0.20 m above / aside</td></tr>
+  <tr><td>Size filter</td><td>person or chair sized, standing on the floor</td><td>top 0.45–2.2 m, lowest ≤ 1.0 m, width 0.15–1.2 m (measured below 1.2 m), ≥ 40 pts</td></tr>
+  <tr><td>Tracking</td><td>each object matched to the nearest object of the last update</td><td>≤ 0.5 m</td></tr>
+  <tr><td>Mesh and screen</td><td>neighbouring slices zipped into triangles; painter's algorithm</td><td>edge ≤ max(5 cm, 6 % of distance)</td></tr>
+</table>
+<h3>7.3 Per sweep (worker thread + AI server)</h3>
+<ol>
+  <li>At the first map update after a sweep ends, every object becomes a front-view picture (section 9.2).</li>
+  <li>All pictures go to the AI server in one request; it returns p(person) for each.</li>
+  <li>An object is a person if p &gt; 0.75 in the last sweep (PERSON_THRESHOLD 0.75, PERSON_WINDOW 1, PERSON_MIN_HITS 1).
+  The result stays until the next sweep.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 class="pb">8 PL design lidar-b1024</h2>
+<h3>8.1 Platform and blocks</h3>
+<p>Own minimal KR260 platform <code>kr260_lidar</code>: PS, clocks, axi_intc and the HP/HPC ports; no PL pins. Built with
+Vitis 2025.2. Loaded as the Kria app <code>lidar-b1024</code> (<code>xmutil loadapp lidar-b1024</code>).</p>
+<table>
+  <tr><th>Block</th><th>Address</th><th>Clock</th><th>Control / data ports</th></tr>
+  <tr><td>axi_intc_0</td><td class="mono">0x8000_0000</td><td>100 MHz</td><td>HPM0_LPD; output pl_ps_irq0 → GIC SPI 89</td></tr>
+  <tr><td>DPUCZDX8G_1 (B1024, IP v4.1)</td><td class="mono">0xA000_0000</td><td>300 / 600 MHz</td><td>HPM0_FPD; GP0→HPC1, HP0→HP1, HP2→HP3</td></tr>
+  <tr><td>lidar_filter_1 (HLS)</td><td class="mono">0xA001_0000</td><td>300 MHz</td><td>HPM0_FPD; gmem0→HP0, gmem1→HP2</td></tr>
+  <tr><td>clk_wiz_0, proc_sys_reset ×3</td><td>–</td><td>100 → 300, 600</td><td>one reset per clock</td></tr>
+</table>
+<table>
+  <tr><th>Resource</th><th class="n">Used</th><th class="n">Share</th></tr>
+  <tr><td>LUT</td><td class="n">54,624</td><td class="n">47 %</td></tr>
+  <tr><td>Flip-flop</td><td class="n">71,575</td><td class="n">31 %</td></tr>
+  <tr><td>BRAM</td><td class="n">107.5</td><td class="n">75 %</td></tr>
+  <tr><td>DSP</td><td class="n">273</td><td class="n">22 %</td></tr>
+  <tr><td>Timing (WNS)</td><td class="n">+0.003 ns</td><td class="n">met</td></tr>
+</table>
+<div class="warn">Two settings are required and must not be removed: (1) the DPU IP v4.1 leaves the fingerprint high
+register (0x1F4) at 0, so every DPU program must run with
+<code>DPUCZDX8G:DPUCZDX8G_1.fingerprint=72339070457545730</code> in its environment (start_pl.sh does this);
+(2) the overlay sets <code>config-afi &lt;14 0xa00&gt;</code> (HPM0/HPM1 FPD = 128 bit); with 0x0 the DPU hangs.</div>
+
+<h3>8.2 lidar_filter interface (frozen)</h3>
+<p>One run per LiDAR turn. The interface is fixed; new filters only add <code>prm</code> indices, <code>ctrl</code> bits or
+<code>mode</code> values. Called from <code>lidar_pl.hpp</code> through XRT; the host checks that the loaded design is
+lidar-b1024 (xclbin id) and never loads a design itself.</p>
+<table>
+  <tr><th>Argument</th><th>Type</th><th>Content</th></tr>
+  <tr><td class="mono">in</td><td>buffer, gmem0</td><td>n × {angle (rad), range (m), servo angle (deg)}, sorted by angle; n ≤ 512</td></tr>
+  <tr><td class="mono">out</td><td>buffer, gmem1</td><td>count[0] × {x, y, z, order (deg)}</td></tr>
+  <tr><td class="mono">count</td><td>buffer, gmem1</td><td>{kept, removed as noise, outside the window, kernel version (2)}</td></tr>
+  <tr><td class="mono">prm</td><td>buffer, gmem0</td><td>64 floats, written before every run (table below)</td></tr>
+  <tr><td class="mono">state</td><td>buffer, gmem1</td><td>grid in DDR: 256 tilt × 720 azimuth cells × {range, n, sweep}</td></tr>
+  <tr><td class="mono">n</td><td>scalar</td><td>samples in this turn</td></tr>
+  <tr><td class="mono">ctrl</td><td>scalar</td><td>bit 0 edge, 1 thin, 2 line3, 3 line5, 4 flat mount, 5 mirror, 6 time average, 7 cross median</td></tr>
+  <tr><td class="mono">mode</td><td>scalar</td><td>0 = process a turn, 1 = clear the grid (at start, after a step or mount change)</td></tr>
+</table>
+<table>
+  <tr><th class="n">#</th><th>prm</th><th>Value used</th><th>Meaning</th></tr>
+  <tr><td class="n">0–1</td><td class="mono">P_MIN_R, P_MAX_R</td><td>0.25, 8 m</td><td>range gate</td></tr>
+  <tr><td class="n">2–3</td><td class="mono">P_EDGE_JUMP, P_EDGE_GAP_DEG</td><td>0.30 m, 4°</td><td>edge filter</td></tr>
+  <tr><td class="n">4</td><td class="mono">P_SAME_M</td><td>0.15 m</td><td>line median: other surface</td></tr>
+  <tr><td class="n">5–11</td><td class="mono">P_FOV, P_FWD, P_LEVEL, P_TDIR, P_ARM_X/Y/Z</td><td>from the command line</td><td>flat mount geometry</td></tr>
+  <tr><td class="n">12–16</td><td class="mono">P_UP_DEG … P_FRONT</td><td>−91.75°, 60°, …</td><td>side mount geometry (not used in mode=top)</td></tr>
+  <tr><td class="n">17–20</td><td class="mono">P_EDGE_MARGIN, P_SMOOTH_REL, P_SPIKE_MIN, P_SPIKE_REL</td><td>0.05, 0.08, 0.05, 0.10</td><td>mixed pixel and spike rules</td></tr>
+  <tr><td class="n">21–22</td><td class="mono">P_GOAL, P_SWEEP</td><td>per turn</td><td>tilt bin and sweep number of this turn</td></tr>
+  <tr><td class="n">23–25</td><td class="mono">P_TILT_MIN, P_TILT_BIN, P_AZ_BIN</td><td>−90°, step, 1°</td><td>grid layout</td></tr>
+  <tr><td class="n">26–28</td><td class="mono">P_TAVG_SAME, P_TAVG_MAX_N, P_CROSS_SAME</td><td>0.10 m, 4, 0.15 m</td><td>grid filters</td></tr>
+  <tr><td class="n">29–63</td><td>–</td><td>–</td><td>free for future filters</td></tr>
+</table>
+<p>Equivalence: on the board 288 turns + 810 sweep turns gave 0 mismatches against the C++ reference, at most 0.7 µm apart.
+The host flushes the input buffers and invalidates the output buffers (<code>bo.sync</code>) around every run, because the HP ports are not cache-coherent.</p>
+
+<!-- ============================================================ -->
+<h2>9 Person detection (AI)</h2>
+<h3>9.1 PersonNet</h3>
+<table>
+  <tr><th>Item</th><th>Value</th></tr>
+  <tr><td>Input</td><td>1 × 2 × 48 × 32 float (NCHW); on the DPU NHWC int8</td></tr>
+  <tr><td>Layers</td><td>4 × (Conv 3×3 no bias, BatchNorm, ReLU) with 16, 32, 64, 64 channels, MaxPool 2×2 after the first three; Flatten 1536 → Linear 64 → ReLU → Linear 2</td></tr>
+  <tr><td>Parameters</td><td>~159 k</td></tr>
+  <tr><td>Output</td><td>2 logits [not person, person]; softmax on the ARM → p(person)</td></tr>
+  <tr><td>Model in use</td><td>model 4 (<code>person_cnn_ft4.pt</code>), fine-tuned from model 3 on the 0.8 m setup with PL filters</td></tr>
+  <tr><td>Note</td><td>int8 output takes discrete levels (e.g. 0.6225, 0.7311, 0.7773): choose thresholds between them</td></tr>
+</table>
+<h3>9.2 Front-view picture (person_frontview.hpp = frontview.py)</h3>
+<p>The object seen from the LiDAR, standing on the ground. 32 columns × 48 rows of 5 cm (1.6 m wide, 2.4 m high);
+columns perpendicular to the line from the LiDAR to the object, centred on it; rows = height above the ground plane.
+Channel 0 = 1 where a cell has a point; channel 1 = depth of the nearest point relative to the object centre, divided
+by 0.5 m, clipped to −1 … +1 (0 where empty). The C++ and Python versions are identical; change both or neither.</p>
+<h3>9.3 AI server and protocol</h3>
+<table>
+  <tr><th>Item</th><th>Value</th></tr>
+  <tr><td>Server</td><td><code>person_server_native &lt;model.xmodel&gt; &lt;socket&gt;</code>, VART runner, one client at a time</td></tr>
+  <tr><td>Socket</td><td>Unix socket <code>/home/ubuntu/lidar/ai/person.sock</code> (mode 0666)</td></tr>
+  <tr><td>Request</td><td>uint32 MAGIC 0x54454E50 ("PNET"), uint32 count (≤ 256), count × 3072 float32</td></tr>
+  <tr><td>Reply</td><td>MAGIC, count, count × float32 p(person)</td></tr>
+  <tr><td>Client behaviour</td><td>timeout 1 s; on error reconnect every 2 s; scanning never waits for the AI</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 class="pb">10 Building the software</h2>
+<h3>10.1 lidar_scan3d (on the board)</h3>
+<pre>cd ~/lidar
+g++ -O2 lidar_scan3d.cpp servo_dynamixel.cpp -o lidar_scan3d \
+    $(pkg-config --cflags --libs YDLIDAR_SDK opencv4) \
+    -I/usr/local/include/dynamixel_sdk -ldxl_sbc_cpp \
+    -I/usr/include/xrt -lxrt_coreutil -luuid -pthread</pre>
+<p>Needs <code>lidar_pl.hpp</code>, <code>lidar_filter.h</code>, <code>person_frontview.hpp</code>, <code>person_protocol.hpp</code>
+in the same folder. Without a servo: replace <code>servo_dynamixel.cpp</code> by <code>servo_stub.cpp</code>.</p>
+<h3>10.2 AI server (on the board)</h3>
+<pre>cd ~/lidar/ai
+g++ -std=c++17 -O2 person_server.cpp -o person_server_native -lvart-runner -lxir -pthread</pre>
+<h3>10.3 PL design</h3>
+<p>Built on a PC with Vitis 2025.2 (platform <code>kr260_lidar</code>, DPU IP v4.1, HLS kernel <code>lidar_filter.cpp</code>
+with <code>lidar_filter.h</code>). Outputs copied to <code>/lib/firmware/xilinx/lidar-b1024/</code>. A new DPU configuration
+needs a new <code>arch.json</code> and a recompiled xmodel. Tuning the filters does not need a rebuild (prm/ctrl).</p>
+
+<!-- ============================================================ -->
+<h2 class="pb">11 Performance and test results</h2>
+<h3>11.1 Detection accuracy (threshold 0.75)</h3>
+<table>
+  <tr><th>Test set</th><th>Model</th><th class="n">People found</th><th class="n">False alarms</th></tr>
+  <tr><td>real3: other place, older mounting, never trained on (52 people, 182 objects)</td><td>model 3 (int8)</td><td class="n">48/52</td><td class="n">4/182</td></tr>
+  <tr><td></td><td>model 4 (int8, board)</td><td class="n">48/52</td><td class="n">2/182</td></tr>
+  <tr><td>TEST room, 0.8 m, PL filters (39 people, 655 objects)</td><td>model 3 (float)</td><td class="n">29/39</td><td class="n">41/655</td></tr>
+  <tr><td>(used in model 4 training)</td><td>model 4 (int8, board)</td><td class="n">37/39</td><td class="n">4/655</td></tr>
+  <tr><td>Held-out part: one person + empty room, not trained on</td><td>model 3 → model 4 (float)</td><td class="n">13/15 → 14/15</td><td class="n">16/164 → 4/164</td></tr>
+</table>
+<p>PC int8 simulation and the board give identical decisions. Errors left on real3: people cut by the window edge, one
+person merged with another object, one person split into two objects.</p>
+<h3>11.2 Timing</h3>
+<table>
+  <tr><th>Stage</th><th>Where</th><th class="n">Time</th></tr>
+  <tr><td>Filter + geometry per turn</td><td>PL</td><td class="n">0.51 ms (of 95 ms per turn)</td></tr>
+  <tr><td>Map update</td><td>CPU</td><td class="n">80 – 200 ms</td></tr>
+  <tr><td>PersonNet per object</td><td>DPU</td><td class="n">0.174 ms</td></tr>
+  <tr><td>Detection latency</td><td>–</td><td class="n">≤ 1 sweep (≈ 7 s)</td></tr>
+</table>
+
+</body>
+</html>

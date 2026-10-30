@@ -1,0 +1,102 @@
+I need you to write C++ code that drives a Dynamixel servo for a 3D lidar room scanner.
+Read everything below first. Before writing code, ask me for anything in "INFO YOU NEED FROM ME" that
+I haven't told you yet.
+
+## The system
+- Board: AMD Kria KV260, Ubuntu 22.04, ARM64 (aarch64). I reach it with: ssh ubuntu@192.168.100.237
+- A YDLIDAR X2 is mounted on its side on a bracket, so it scans a vertical circle.
+- A Dynamixel servo under the bracket pans it from 0° to 180°, around the vertical axis.
+- My teammate already wrote the lidar program, lidar_scan3d.cpp. It owns main(). After each lidar
+  turn it calls my servo functions to move one step (1°). It waits until the servo has stopped, then
+  measures the next slice. So my teammate's code decides WHEN to move; my code decides HOW.
+- My job: one file, servo_dynamixel.cpp, that implements the four functions in servo.hpp (below).
+
+## servo.hpp (already on the board; do NOT change it)
+```cpp
+// servo.hpp - the contract between the lidar code (lidar_scan3d.cpp) and the servo code.
+// The servo code implements these four functions. Angles are the PAN angle in degrees, 0 .. 180.
+#pragma once
+
+bool  servo_init();                 // open the port, enable torque; false = failed
+bool  servo_move_to(float deg);     // move there and RETURN ONLY WHEN THE SERVO HAS STOPPED; false = failed
+float servo_angle();                // the angle the servo is at now (read back from the servo)
+void  servo_close();                // disable torque, close the port
+```
+
+## servo_stub.cpp (already on the board: a fake servo used for testing; shows the expected behaviour)
+```cpp
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <thread>
+#include "servo.hpp"
+
+static float g_angle = 0.0f;
+
+bool servo_init() { std::printf("[servo stub] no real servo: the angle is only pretended\n"); return true; }
+
+bool servo_move_to(float deg)
+{
+    const float travel = std::fabs(deg - g_angle);
+    std::this_thread::sleep_for(std::chrono::milliseconds(20 + (int)(travel * 5)));
+    g_angle = deg;
+    return true;
+}
+
+float servo_angle() { return g_angle; }
+void servo_close() {}
+```
+
+## Requirements for servo_dynamixel.cpp
+1. Implement exactly the four functions above, with the same names and signatures. #include "servo.hpp".
+2. NO main() in this file (main() is in lidar_scan3d.cpp).
+3. servo_init(): open the Dynamixel's serial port, ping the servo, set what's needed (operating mode =
+   position control, sensible profile velocity/acceleration), enable torque. Return false on any
+   failure and print one clear error line.
+4. servo_move_to(deg): deg is 0.0 .. 180.0. Clamp anything outside. Convert degrees to Dynamixel
+   position units inside this file. Write the goal position, then BLOCK until the servo has really
+   stopped: poll the Moving register and/or present position until within about 0.5° of the goal.
+   Use a timeout of about 3 s, returning false if it's reached. Moves are 1° steps, called every
+   0.15–0.3 s, so settle fast without overshoot.
+5. servo_angle(): read PRESENT position from the servo and return it in the same 0 .. 180 degree scale.
+6. servo_close(): disable torque, close the port.
+7. Pan 0° and 180° must be 180° apart physically, and the cables must not get pulled. Put the
+   physical offset (which raw position = pan 0°) and the direction in named constants at the top of
+   the file, so they're easy to change.
+8. Serial port: the lidar already uses a CP2102 USB-serial adapter, which shows as /dev/ttyUSB0.
+   NEVER open that one. Open the Dynamixel adapter (U2D2 or similar) by its fixed path from
+   /dev/serial/by-id/ (the user gets it with: ls -l /dev/serial/by-id/), because /dev/ttyUSBx numbers can
+   swap after a reboot. Put the path in a constant at the top.
+9. Print only on errors (nothing on each move).
+10. Use the official ROBOTIS DynamixelSDK (C++) unless I say otherwise. Give me the exact commands to
+    build and install it on the KV260 (ARM64 Linux), and the exact compiler/linker flags my file needs.
+
+## Also write servo_test.cpp (a separate small program with its own main())
+It must: call servo_init(); move to 0, 90, 180 and back to 0; then do 1° steps from 0 to 180.
+After each move, print the goal, servo_angle() and how long the move took. Finally call
+servo_close(). Exit with an error message if any call returns false.
+
+## Where the files go and how they're built
+All files live in ~/lidar/ on the board, next to servo.hpp, servo_stub.cpp and lidar_scan3d.cpp:
+    ~/lidar/servo_dynamixel.cpp   <- you write this
+    ~/lidar/servo_test.cpp        <- you write this
+Copy from Windows PowerShell:  scp servo_dynamixel.cpp servo_test.cpp ubuntu@192.168.100.237:~/lidar/
+Test alone (on the board):
+    cd ~/lidar
+    g++ -O2 servo_test.cpp servo_dynamixel.cpp -o servo_test <DynamixelSDK flags>
+    sudo ./servo_test
+Full scanner (my teammate runs this; my file replaces the stub):
+    g++ -O2 lidar_scan3d.cpp servo_dynamixel.cpp -o lidar_scan3d $(pkg-config --cflags --libs YDLIDAR_SDK) <DynamixelSDK flags>
+    sudo ./lidar_scan3d room.ply
+
+## INFO YOU NEED FROM ME (ask if missing)
+- Exact Dynamixel model (for example XL430-W250, XM430-W350, AX-12A). Protocol 1.0 or 2.0.
+- Servo ID and baud rate (factory defaults are often ID 1, 57600).
+- The USB adapter (U2D2 or other) and its /dev/serial/by-id/ path.
+- How the servo is powered (separate supply, voltage).
+- Which raw position should be pan 0°, if I already know it.
+
+## Deliver
+1. servo_dynamixel.cpp
+2. servo_test.cpp
+3. The DynamixelSDK install commands for the KV260, and the exact flags to put in place of <DynamixelSDK flags>.

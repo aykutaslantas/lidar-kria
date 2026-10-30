@@ -1,0 +1,82 @@
+ubuntu@kria:~$ journalctl -b -1 -n 80 --no-pager
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension XC-MISC
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension SECURITY
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension XFIXES
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension RENDER
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension RANDR
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension COMPOSITE
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension DAMAGE
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension MIT-SCREEN-SAVER
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension DOUBLE-BUFFER
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension RECORD
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension DPMS
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension Present
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension DRI3
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension X-Resource
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension XVideo
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension XVideo-MotionCompensation
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension SELinux
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (II) SELinux: Disabled on system
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension GLX
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (EE) AIGLX error: dlopen of /usr/lib/aarch64-linux-gnu/dri/armsoc_dri.so failed (/usr/lib/aarch64-linux-gnu/dri/armsoc_dri.so: cannot open shared object file: No such file or directory)
+Oct 14 12:48:01 kria /usr/libexec/gdm-x-session[1433]: (EE) AIGLX error: unable to load driver armsoc
+Oct 14 12:48:06 kria snapd[988]: seclog.go:107: security logger enabled
+Oct 14 12:48:06 kria snapd[988]: overlord.go:316: Acquiring state lock file
+Oct 14 12:48:06 kria snapd[988]: overlord.go:321: Acquired state lock file
+Oct 14 12:48:06 kria snapd[988]: daemon.go:277: started snapd/2.77.1 (series 16; classic) ubuntu/22.04 (arm64) linux/5.15.0-1080-xilinx-zynqmp.
+Oct 14 12:48:06 kria kernel: set_capacity_and_notify: 8 callbacks suppressed
+Oct 14 12:48:06 kria kernel: loop18: detected capacity change from 0 to 8
+Oct 14 12:48:06 kria systemd[1]: tmp-syscheck\x2dmountpoint\x2d1457340698.mount: Deactivated successfully.
+Oct 14 12:48:07 kria dockerd[1420]: time="2026-10-14T12:48:07.236620327Z" level=info msg="Starting up"
+Oct 14 12:48:07 kria dockerd[1420]: time="2026-10-14T12:48:07.256445055Z" level=info msg="OTEL tracing is not configured, using no-op tracer provider"
+Oct 14 12:48:07 kria dockerd[1420]: time="2026-10-14T12:48:07.256903350Z" level=info msg="CDI directory does not exist, skipping" dir=/etc/cdi
+Oct 14 12:48:07 kria dockerd[1420]: time="2026-10-14T12:48:07.256951480Z" level=info msg="CDI directory does not exist, skipping" dir=/var/run/cdi
+Oct 14 12:48:07 kria dockerd[1420]: time="2026-10-14T12:48:07.258205623Z" level=info msg="detected 127.0.0.53 nameserver, assuming systemd-resolved, so using resolv.conf: /run/systemd/resolve/resolv.conf"
+Oct 14 12:48:07 kria snapd[988]: daemon.go:371: adjusting startup timeout by 1m35s (pessimistic estimate of 30s plus 5s per snap)
+Oct 14 12:48:07 kria dbus-daemon[1457]: [session uid=133 pid=1457] Activating via systemd: service name='org.freedesktop.portal.Documents' unit='xdg-document-portal.service' requested by ':1.4' (uid=133 pid=1425 comm="/snap/snapd/current/usr/bin/snap run snapd-desktop" label="unconfined")
+Oct 14 12:48:07 kria systemd[1406]: Starting flatpak document portal service...
+Oct 14 12:48:07 kria dbus-daemon[1457]: [session uid=133 pid=1457] Activating via systemd: service name='org.freedesktop.impl.portal.PermissionStore' unit='xdg-permission-store.service' requested by ':1.5' (uid=133 pid=1530 comm="/usr/libexec/xdg-document-portal " label="unconfined")
+Oct 14 12:48:07 kria systemd[1406]: Starting sandboxed app permission store...
+Oct 14 12:48:07 kria dbus-daemon[1457]: [session uid=133 pid=1457] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+Oct 14 12:48:07 kria systemd[1406]: Started sandboxed app permission store.
+Oct 14 12:48:07 kria dbus-daemon[1457]: [session uid=133 pid=1457] Successfully activated service 'org.freedesktop.portal.Documents'
+Oct 14 12:48:07 kria systemd[1406]: Started flatpak document portal service.
+Oct 14 12:48:08 kria systemd[1]: tmp-snap\x2dprivate\x2dtmp-snap.rootfs_WCCskB.mount: Deactivated successfully.
+Oct 14 12:48:08 kria snapd[988]: backends.go:70: AppArmor status: apparmor is enabled and all features are available (using snapd provided apparmor_parser)
+Oct 14 12:48:08 kria snapd[988]: backend.go:141: delegating reload of snap-confine profiles to system snap security profiles setup
+Oct 14 12:48:09 kria snapd[988]: standby.go:95: will consider standby after: 5s
+Oct 14 12:48:09 kria systemd[1]: Started Snap Daemon.
+Oct 14 12:48:09 kria dbus-daemon[966]: [system] Activating via systemd: service name='org.freedesktop.timedate1' unit='dbus-org.freedesktop.timedate1.service' requested by ':1.40' (uid=0 pid=988 comm="/snap/snapd/current/usr/lib/snapd/snapd " label="unconfined")
+Oct 14 12:48:09 kria systemd[1]: Starting Time & Date Service...
+Oct 14 12:48:09 kria audit[1578]: AVC apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1578 comm="apparmor_parser"
+Oct 14 12:48:09 kria kernel: audit: type=1400 audit(1791982089.516:61): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1578 comm="apparmor_parser"
+Oct 14 12:48:09 kria dockerd[1420]: time="2026-10-14T12:48:09.557884393Z" level=info msg="Creating a containerd client" address=/run/containerd/containerd.sock timeout=1m0s
+Oct 14 12:48:09 kria dockerd[1420]: time="2026-10-14T12:48:09.605369988Z" level=warning msg="failed check for fsverity support" error="enable fsverity failed: operation not supported" path=/var/lib/docker/plugins/storage
+Oct 14 12:48:09 kria dbus-daemon[966]: [system] Successfully activated service 'org.freedesktop.timedate1'
+Oct 14 12:48:09 kria systemd[1]: Started Time & Date Service.
+Oct 14 12:48:09 kria dockerd[1420]: time="2026-10-14T12:48:09.854774962Z" level=info msg="Loading containers: start."
+Oct 14 12:48:09 kria dockerd[1420]: time="2026-10-14T12:48:09.886016785Z" level=info msg="NRI is disabled"
+Oct 14 12:48:09 kria dockerd[1420]: time="2026-10-14T12:48:09.886609491Z" level=info msg="Starting daemon with containerd snapshotter integration enabled"
+Oct 14 12:48:09 kria dockerd[1420]: time="2026-10-14T12:48:09.968919864Z" level=info msg="Restoring containers: start."
+Oct 14 12:48:10 kria /usr/libexec/gdm-x-session[1433]: (II) IGLX: Loaded and initialized swrast
+Oct 14 12:48:10 kria /usr/libexec/gdm-x-session[1433]: (II) GLX: Initialized DRISWRAST GL provider for screen 0
+Oct 14 12:48:10 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension XFree86-VidModeExtension
+Oct 14 12:48:10 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension XFree86-DGA
+Oct 14 12:48:10 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension XFree86-DRI
+Oct 14 12:48:10 kria /usr/libexec/gdm-x-session[1433]: (II) Initializing extension DRI2
+Oct 14 12:48:10 kria /usr/libexec/gdm-x-session[1433]: (EE) ARMSOC(0): ERROR: No crtc is present
+Oct 14 12:48:10 kria /usr/libexec/gdm-x-session[1433]: (EE) ARMSOC(0): ERROR: Couldn't get crtc
+Oct 14 12:48:10 kria snapd[988]: snapmgr.go:1675: performing periodic snap downloads cache cleanup
+Oct 14 12:48:10 kria snap[987]: WARNING: There is 1 new warning. See 'snap warnings'.
+Oct 14 12:48:10 kria systemd[1]: Finished Wait until snapd is fully seeded.
+Oct 14 12:48:10 kria snapd[988]: cache.go:320: removed 0 entries/    0 from downloads cache
+Oct 14 12:48:10 kria systemd[1]: Starting Cloud-init: Config Stage...
+Oct 14 12:48:10 kria systemd[1]: Condition check resulted in Auto import assertions from block devices being skipped.
+Oct 14 12:48:10 kria dockerd[1420]: time="2026-10-14T12:48:10.291827274Z" level=error msg="error unmounting container" container=04e1299b2f70831c37a14146d3768d809927ba087a181307505e2e7b5a2fb996 error="layer not mounted"
+Oct 14 12:48:10 kria /usr/libexec/gdm-x-session[1433]: (II) config/udev: Adding input device gpio-keys (/dev/input/event0)
+Oct 14 12:48:10 kria /usr/libexec/gdm-x-session[1433]: (II) No input driver specified, ignoring this device.
+Oct 14 12:48:10 kria /usr/libexec/gdm-x-session[1433]: (II) This device may have been added with another device file.
+Oct 14 12:48:10 kria snapd[988]: autorepair.go:320: WARNING: the system booted with an old initrd without unlocked status reporting
+Oct 14 12:48:11 kria snapd-desktop-integration.snapd-desktop-integration[1425]: Sorry, home directories outside of /home needs configuration.
+Oct 14 12:48:11 kria snapd-desktop-integration.snapd-desktop-integration[1425]: See https://snapcraft.io/docs/home-outside-home for details.
+ubuntu@kria:~$
